@@ -296,16 +296,7 @@
     else el.textContent = SITE[key];
   });
 
-  // Remember an explicit language choice (read by the inline script in <head>).
-  document.querySelectorAll(".lang-switch__link").forEach((a) => {
-    a.addEventListener("click", () => {
-      try {
-        localStorage.setItem("sc-lang", a.dataset.lang);
-      } catch {
-        /* storage unavailable (private mode): the link still navigates */
-      }
-    });
-  });
+  // The language switch is a plain link to the equivalent page; nothing is stored or redirected.
 
   window.SolidCrown = Object.freeze({ SITE, NAV, SOCIAL, LANG, t: (key) => T[key] });
 })();

@@ -22,18 +22,11 @@
     <link rel="stylesheet" href="css/sections.css?v=d7025e1371" />
     <script>
       /* One 404 page serves every missing URL. Arabic is the default; English is shown
-         when the missing URL is under /en/ or the visitor chose English (sc-lang). No redirect. */
+         only when the missing URL is under /en/. No redirect, no stored preference. */
       (function () {
         var d = document.documentElement;
         d.classList.add("js");
-        var en = /^\/en(\/|$)/.test(location.pathname);
-        try {
-          var pref = localStorage.getItem("sc-lang");
-          if (!en && !/^\/ar(\/|$)/.test(location.pathname) && pref === "en") en = true;
-        } catch (e) {
-          /* storage unavailable */
-        }
-        if (en) {
+        if (/^\/en(\/|$)/.test(location.pathname)) {
           d.lang = "en";
           d.dir = "ltr";
           document.title = "Page Not Found | Solid Crown";
@@ -46,7 +39,7 @@
         display: none !important;
       }
     </style>
-    <script src="js/components.js?v=5ff19b6f1b" defer></script>
+    <script src="js/components.js?v=fa79fbd175" defer></script>
     <script src="js/main.js?v=364fe44c23" defer></script>
   </head>
   <body data-page="404">

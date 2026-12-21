@@ -257,20 +257,23 @@ section("language switching & persistence");
       () =>
         document.documentElement.lang === "en" &&
         document.dir === "ltr" &&
-        localStorage.getItem("sc-lang") === "en",
+        localStorage.getItem("sc-lang") === null,
     ),
-    "EN switch opens the equivalent page under /en/, sets ltr + sc-lang",
+    "EN switch opens the equivalent page under /en/, sets ltr, stores nothing",
   );
+  // After choosing English once, the Arabic URL is still Arabic: the URL alone decides.
   await p.goto(BASE + "projects.html");
-  await p.waitForURL("**/en/projects.html");
-  ok(true, "saved English preference redirects the Arabic URL (once, no loop)");
-  await p.waitForTimeout(400);
-  ok(new URL(p.url()).pathname === "/en/projects.html", "no redirect loop after the switch");
+  await p.waitForTimeout(500);
+  ok(
+    new URL(p.url()).pathname === "/projects.html" &&
+      (await p.evaluate(() => document.documentElement.lang === "ar" && document.dir === "rtl")),
+    "after using the English switch, the Arabic URL still opens in Arabic (no redirect)",
+  );
   await p.click('.lang-switch a[data-lang="ar"]');
   await p.waitForURL((u) => new URL(u).pathname === "/projects.html");
   ok(
     await p.evaluate(
-      () => document.documentElement.lang === "ar" && localStorage.getItem("sc-lang") === "ar",
+      () => document.documentElement.lang === "ar" && localStorage.getItem("sc-lang") === null,
     ),
     "AR switch back to the root Arabic page",
   );
@@ -282,7 +285,6 @@ section("language switching & persistence");
   await p.waitForURL((u) => new URL(u).pathname === "/");
   ok(true, "home pages switch between / and /en/");
   // Navigation keeps the selected language
-  await p.evaluate(() => localStorage.setItem("sc-lang", "en"));
   await p.goto(BASE + "en/");
   await p.click('.site-nav a[href$="divisions.html"]');
   await p.waitForURL("**/en/divisions.html");
@@ -1550,6 +1552,89 @@ section("reduced motion");
   await p.close();
 }
 
+/* -------------------------------------------------------------- default language regression */
+// Arabic must open at "/" whatever the browser, device, cookies or storage say.
+section("default language: no redirect from browser language, cookies or localStorage");
+{
+  const configs = [
+    [
+      "fresh session, English browser",
+      { locale: "en-US", extraHTTPHeaders: { "Accept-Language": "en-US,en;q=0.9" } },
+    ],
+    ["fresh session, Arabic browser", { locale: "ar-EG" }],
+    ["fresh session, German browser", { locale: "de-DE" }],
+  ];
+  const state = (p) =>
+    p.evaluate(() => ({
+      lang: document.documentElement.lang,
+      dir: document.dir,
+      path: location.pathname,
+      h1: document.querySelector("h1")?.textContent.trim().length > 0,
+    }));
+  for (const [name, opts] of configs) {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...opts });
+    const p = await ctx.newPage();
+    await p.goto(BASE, { waitUntil: "networkidle" });
+    await p.waitForTimeout(600);
+    const a = await state(p);
+    ok(a.path === "/" && a.lang === "ar" && a.dir === "rtl", `${name}: / stays Arabic + RTL`);
+    await p.goto(BASE + "en/", { waitUntil: "networkidle" });
+    await p.waitForTimeout(600);
+    const b = await state(p);
+    ok(
+      b.path === "/en/" && b.lang === "en" && b.dir === "ltr",
+      `${name}: /en/ opens English + LTR`,
+    );
+    await ctx.close();
+  }
+  // Existing sessions that still carry an old preference (English root site / old switcher).
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "en-US" });
+  await ctx.addCookies([
+    { name: "sc-lang", value: "en", url: BASE },
+    { name: "lang", value: "en", url: BASE },
+  ]);
+  await ctx.addInitScript(() => {
+    try {
+      if (!sessionStorage.getItem("__seeded")) {
+        sessionStorage.setItem("__seeded", "1");
+        localStorage.setItem("sc-lang", "en");
+        localStorage.setItem("lang", "en");
+        localStorage.setItem("language", "en");
+      }
+    } catch {
+      /* storage unavailable */
+    }
+  });
+  const p = await ctx.newPage();
+  for (const path of ["", "about.html", "contact.html"]) {
+    await p.goto(BASE + path, { waitUntil: "networkidle" });
+    await p.waitForTimeout(600);
+    const s = await state(p);
+    ok(
+      s.path === "/" + path && s.lang === "ar" && s.dir === "rtl",
+      `old English preference (localStorage + cookies): /${path} stays Arabic`,
+    );
+  }
+  ok(
+    await p.evaluate(() => localStorage.getItem("sc-lang") === null),
+    "the old sc-lang preference is cleared",
+  );
+  await p.goto(BASE + "en/about.html", { waitUntil: "networkidle" });
+  ok((await state(p)).lang === "en", "English stays reachable through its direct URL");
+  await ctx.close();
+  // The code itself must not contain a language redirect.
+  const { readFileSync } = await import("node:fs");
+  for (const f of ["index.html", "en/index.html", "404.html", "js/components.js", "js/main.js"]) {
+    const src = readFileSync(new URL("../" + f, import.meta.url), "utf8");
+    ok(
+      !/navigator\.(languages?|userLanguage)|getItem\(["']sc-lang|location\.(replace|assign)\(/.test(
+        src,
+      ),
+      `${f}: no language detection or language redirect`,
+    );
+  }
+}
+
 /* -------------------------------------------------------------- 404 */
 section("404 language");
 {
@@ -1569,10 +1654,7 @@ section("404 language");
   ok(r2.status() === 404 && (await shows("en")), "missing URL under /en/ → 404 in English");
   await p.evaluate(() => localStorage.setItem("sc-lang", "en"));
   await p.goto(BASE + "nope.html");
-  ok(await shows("en"), "404 English with sc-lang=en");
-  await p.evaluate(() => localStorage.setItem("sc-lang", "ar"));
-  await p.goto(BASE + "404.html");
-  ok(await shows("ar"), "404 Arabic with sc-lang=ar");
+  ok(await shows("ar"), "404 stays Arabic even with a stale sc-lang=en");
   await p.close();
 }
 
