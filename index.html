@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      /* Runs before CSS: flags JS, and honours a saved language choice (sc-lang)
+         by switching to the same page in that language. Crawlers have no
+         localStorage, so every URL stays indexable. */
+      (function () {
+        var d = document.documentElement;
+        d.classList.add("js");
+        try {
+          var pref = localStorage.getItem("sc-lang");
+          if ((pref === "ar" || pref === "en") && pref !== d.lang) {
+            var file = location.pathname.split("/").pop() || "index.html";
+            location.replace(
+              (d.lang === "en" ? "ar/" : "../") + file + location.search + location.hash,
+            );
+          }
+        } catch (e) {
+          /* storage unavailable: stay on this page */
+        }
+      })();
+    </script>
+    <title>Solid Crown | Built on Trust, Driven by Innovation</title>
+    <meta
+      name="description"
+      content="Solid Crown is a Saudi Arabia-based multi-sector company offering business operations, management and development services across six business sectors."
+    />
+    <link rel="canonical" href="https://solidcrown.online/" />
+    <link rel="alternate" hreflang="en" href="https://solidcrown.online/" />
+    <link rel="alternate" hreflang="ar" href="https://solidcrown.online/ar/" />
+    <link rel="alternate" hreflang="x-default" href="https://solidcrown.online/" />
+    <meta name="theme-color" content="#080B10" />
+    <meta name="robots" content="index, follow" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Solid Crown" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_SA" />
+    <meta property="og:title" content="Solid Crown | Built on Trust, Driven by Innovation" />
+    <meta
+      property="og:description"
+      content="A Saudi multi-sector company: travel, technology, contracting, business management, hospitality and general services."
+    />
+    <meta property="og:url" content="https://solidcrown.online/" />
+    <meta
+      property="og:image"
+      content="https://solidcrown.online/assets/images/brand/og-image-1200x630.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Modern glass office building at dusk" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/brand/favicon-32.png" />
+    <link rel="apple-touch-icon" href="assets/images/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+
+    <link
+      rel="preload"
+      href="assets/fonts/poppins-600-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/fonts/poppins-500-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="assets/images/home/hero-building-1774.webp"
+      imagesrcset="assets/images/home/hero-building-960.webp 960w, assets/images/home/hero-building-1774.webp 1774w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
+
+    <link rel="stylesheet" href="css/fonts.css?v=5e5dd03a99" />
+    <link rel="stylesheet" href="css/tokens.css?v=d6cf427e3e" />
+    <link rel="stylesheet" href="css/base.css?v=f934bc1d05" />
+    <link rel="stylesheet" href="css/components.css?v=41b6be41eb" />
+    <link rel="stylesheet" href="css/sections.css?v=940da45738" />
+
+    <script src="js/components.js?v=a9584de7d3" defer></script>
+    <script src="js/main.js?v=503da81588" defer></script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Solid Crown",
+        "url": "https://solidcrown.online/",
+        "logo": "https://solidcrown.online/assets/images/brand/logo-mark-512.png",
+        "description": "A Saudi Arabia-based diversified business group delivering integrated solutions across construction, travel, business services and technology.",
+        "email": "Sales@solidcrown.online",
+        "telephone": "+966547387986",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Riyadh",
+          "addressCountry": "SA"
+        },
+        "sameAs": ["https://www.instagram.com/solidcrown0"]
+      }
+    </script>
+  </head>
+  <body data-page="home">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div data-component="site-header"></div>
+
+    <main id="main" tabindex="-1">
+      <!-- ===================== Hero ===================== -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__media">
+          <img
+            src="assets/images/home/hero-building-1774.webp"
+            srcset="
+              assets/images/home/hero-building-960.webp   960w,
+              assets/images/home/hero-building-1774.webp 1774w
+            "
+            sizes="100vw"
+            width="1774"
+            height="887"
+            alt=""
+            fetchpriority="high"
+          />
+        </div>
+        <div class="container">
+          <div class="hero__content">
+            <div class="hero__text">
+              <p class="eyebrow">Solid Crown</p>
+              <h1 class="hero__title" id="hero-title">
+                <span>Built on Trust.</span>
+                <span>Driven by Innovation.</span>
+              </h1>
+              <p class="hero__subtitle">
+                A diversified business group delivering integrated solutions across construction,
+                travel, business services and technology.
+              </p>
+            </div>
+            <div class="btn-row">
+              <a class="btn" href="divisions.html">
+                Explore Our Divisions
+                <span class="btn__badge"
+                  ><span class="icon icon--arrow" aria-hidden="true"></span
+                ></span>
+              </a>
+              <a class="btn btn--primary" href="contact.html">
+                Request a consultation
+                <span class="btn__badge"
+                  ><span class="icon icon--arrow" aria-hidden="true"></span
+                ></span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== About ===================== -->
+      <section class="about" id="about" aria-labelledby="about-title">
+        <div class="container about__grid">
+          <div class="about__copy" data-reveal>
+            <div class="about__intro">
+              <div>
+                <div class="section-head">
+                  <p class="eyebrow">About Solid Crown</p>
+                  <h2 class="h2" id="about-title">Who We Are?</h2>
+                </div>
+                <p class="about__text" style="margin-block-start: 16px">
+                  Solid Crown is a Saudi Arabia-based multi-sector company. We offer business
+                  operations, management and development services across technology, tourism,
+                  contracting and commercial industries.
+                </p>
+              </div>
+              <ul class="stats list-reset" role="list">
+                <li class="stat">
+                  <span class="stat__value" dir="ltr">6</span>
+                  <span class="stat__label">Business Sectors</span>
+                </li>
+                <li class="stat">
+                  <span class="stat__value" dir="ltr">100%</span>
+                  <span class="stat__label">Commitment to Excellence</span>
+                </li>
+              </ul>
+            </div>
+            <a class="btn" href="about.html">
+              Learn More<span class="visually-hidden"> about Solid Crown</span>
+              <span class="btn__badge"
+                ><span class="icon icon--arrow" aria-hidden="true"></span
+              ></span>
+            </a>
+          </div>
+          <figure class="about__media g-border" data-reveal>
+            <img
+              src="assets/images/home/about-building-1536.webp"
+              srcset="
+                assets/images/home/about-building-800.webp   800w,
+                assets/images/home/about-building-1536.webp 1536w
+              "
+              sizes="(max-width: 1023px) 100vw, 757px"
+              width="1536"
+              height="1024"
+              alt="Modern glass office building with a landscaped terrace overlooking the Riyadh skyline at sunset"
+              loading="lazy"
+              fetchpriority="low"
+              decoding="async"
+            />
+          </figure>
+        </div>
+      </section>
+
+      <!-- ===================== Divisions ===================== -->
+      <section class="divisions" id="divisions" aria-labelledby="divisions-title">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <p class="eyebrow">Our Business Divisions</p>
+            <h2 class="h2" id="divisions-title">Six Sectors, One Vision</h2>
+          </div>
+          <ul class="divisions__grid list-reset" role="list" data-reveal-group>
+            <li data-reveal>
+              <a class="division-card" href="travel-tourism.html">
+                <img
+                  class="division-card__img"
+                  src="assets/images/divisions/travel-tourism-600.webp"
+                  srcset="
+                    assets/images/divisions/travel-tourism-600.webp   600w,
+                    assets/images/divisions/travel-tourism-800.webp   800w,
+                    assets/images/divisions/travel-tourism-1086.webp 1086w
+                  "
+                  sizes="(max-width: 767px) 92vw, (max-width: 1279px) 46vw, 420px"
+                  width="600"
+                  height="800"
+                  alt=""
+                  loading="lazy"
+                  fetchpriority="low"
+                  decoding="async"
+                />
+                <span class="division-card__caption">
+                  <span class="division-card__title">Travel &amp; Tourism</span>
+                  <span class="arrow-badge"
+                    ><span class="icon icon--arrow" aria-hidden="true"></span
+                  ></span>
+                </span>
+              </a>
+            </li>
+            <li data-reveal>
+              <a class="division-card" href="technology-digital-solutions.html">
+                <img
+                  class="division-card__img"
+                  src="assets/images/divisions/technology-digital-solutions-600.webp"
+                  srcset="
+                    assets/images/divisions/technology-digital-solutions-600.webp   600w,
+                    assets/images/divisions/technology-digital-solutions-800.webp   800w,
+                    assets/images/divisions/technology-digital-solutions-1086.webp 1086w
+                  "
+                  sizes="(max-width: 767px) 92vw, (max-width: 1279px) 46vw, 420px"
+                  width="600"
+                  height="800"
+                  alt=""
+                  loading="lazy"
+                  fetchpriority="low"
+                  decoding="async"
+                />
+                <span class="division-card__caption">
+                  <span class="division-card__title">Technology</span>
+                  <span class="arrow-badge"
+                    ><span class="icon icon--arrow" aria-hidden="true"></span
+                  ></span>
+                </span>
+              </a>
+            </li>
+            <li data-reveal>
+              <a class="division-card" href="construction-contracting.html">
+                <img
+                  class="division-card__img"
+                  src="assets/images/divisions/construction-contracting-600.webp"
+                  srcset="
+                    assets/images/divisions/construction-contracting-600.webp   600w,
+                    assets/images/divisions/construction-contracting-800.webp   800w,
+                    assets/images/divisions/construction-contracting-1086.webp 1086w
+                  "
+                  sizes="(max-width: 767px) 92vw, (max-width: 1279px) 46vw, 420px"
+                  width="600"
+                  height="800"
+                  alt=""
+                  loading="lazy"
+                  fetchpriority="low"
+                  decoding="async"
+                />
+                <span class="division-card__caption">
+                  <span class="division-card__title">General Contracting</span>
+                  <span class="arrow-badge"
+                    ><span class="icon icon--arrow" aria-hidden="true"></span
+                  ></span>
+                </span>
+              </a>
+            </li>
+            <li data-reveal>
+              <a class="division-card" href="business-management.html">
+                <img
+                  class="division-card__img"
+                  src="assets/images/divisions/business-management-600.webp"
+                  srcset="
+                    assets/images/divisions/business-management-600.webp 600w,
+                    assets/images/divisions/business-management-768.webp 768w
+                  "
+                  sizes="(max-width: 767px) 92vw, (max-width: 1279px) 46vw, 420px"
+                  width="600"
+                  height="800"
+                  alt=""
+                  loading="lazy"
+                  fetchpriority="low"
+                  decoding="async"
+                />
+                <span class="division-card__caption">
+                  <span class="division-card__title">Business Management</span>
+                  <span class="arrow-badge"
+                    ><span class="icon icon--arrow" aria-hidden="true"></span
+                  ></span>
+                </span>
+              </a>
+            </li>
+            <li data-reveal>
+              <a class="division-card" href="hospitality.html">
+                <img
+                  class="division-card__img"
+                  src="assets/images/divisions/hospitality-600.webp"
+                  srcset="
+                    assets/images/divisions/hospitality-600.webp 600w,
+                    assets/images/divisions/hospitality-768.webp 768w
+                  "
+                  sizes="(max-width: 767px) 92vw, (max-width: 1279px) 46vw, 420px"
+                  width="600"
+                  height="800"
+                  alt=""
+                  loading="lazy"
+                  fetchpriority="low"
+                  decoding="async"
+                />
+                <span class="division-card__caption">
+                  <span class="division-card__title">Hospitality</span>
+                  <span class="arrow-badge"
+                    ><span class="icon icon--arrow" aria-hidden="true"></span
+                  ></span>
+                </span>
+              </a>
+            </li>
+            <li data-reveal>
+              <a class="division-card" href="general-services.html">
+                <img
+                  class="division-card__img"
+                  src="assets/images/divisions/general-services-600.webp"
+                  srcset="
+                    assets/images/divisions/general-services-600.webp   600w,
+                    assets/images/divisions/general-services-800.webp   800w,
+                    assets/images/divisions/general-services-1086.webp 1086w
+                  "
+                  sizes="(max-width: 767px) 92vw, (max-width: 1279px) 46vw, 420px"
+                  width="600"
+                  height="800"
+                  alt=""
+                  loading="lazy"
+                  fetchpriority="low"
+                  decoding="async"
+                />
+                <span class="division-card__caption">
+                  <span class="division-card__title">General Services</span>
+                  <span class="arrow-badge"
+                    ><span class="icon icon--arrow" aria-hidden="true"></span
+                  ></span>
+                </span>
+              </a>
+            </li>
+          </ul>
+          <div class="divisions__more">
+            <a class="btn" href="divisions.html">
+              Explore Our Divisions
+              <span class="btn__badge"
+                ><span class="icon icon--arrow" aria-hidden="true"></span
+              ></span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== Why Choose Us ===================== -->
+      <section class="why" id="why" aria-labelledby="why-title">
+        <div class="container">
+          <div data-reveal>
+            <div class="section-head">
+              <p class="eyebrow">Why Solid Crown</p>
+              <h2 class="h2" id="why-title">Why <span class="text-gold">Choose Us?</span></h2>
+            </div>
+            <p class="lead why__lead">
+              The advantages that make Solid Crown a trusted business partner across multiple
+              sectors.
+            </p>
+          </div>
+          <ul class="features list-reset" role="list" data-reveal-group>
+            <li class="feature-card g-border" data-reveal>
+              <span class="icon-tile"
+                ><span class="icon icon--lg icon--handshake" aria-hidden="true"></span
+              ></span>
+              <div class="feature-card__body">
+                <h3 class="feature-card__title">Connected Capabilities</h3>
+                <p class="feature-card__text">Our sectors work together to serve your business.</p>
+              </div>
+            </li>
+            <li class="feature-card g-border" data-reveal>
+              <span class="icon-tile"
+                ><span class="icon icon--lg icon--layers" aria-hidden="true"></span
+              ></span>
+              <div class="feature-card__body">
+                <h3 class="feature-card__title">Professional Execution</h3>
+                <p class="feature-card__text">Clear, organized delivery from start to finish.</p>
+              </div>
+            </li>
+            <li class="feature-card g-border" data-reveal>
+              <span class="icon-tile"
+                ><span class="icon icon--lg icon--sliders" aria-hidden="true"></span
+              ></span>
+              <div class="feature-card__body">
+                <h3 class="feature-card__title">Adaptability</h3>
+                <p class="feature-card__text">We adjust to the needs of each client and project.</p>
+              </div>
+            </li>
+            <li class="feature-card g-border" data-reveal>
+              <span class="icon-tile"
+                ><span class="icon icon--lg icon--trend" aria-hidden="true"></span
+              ></span>
+              <div class="feature-card__body">
+                <h3 class="feature-card__title">Long-Term Value</h3>
+                <p class="feature-card__text">We think beyond today, toward lasting results.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===================== Projects ===================== -->
+      <section class="projects" id="projects" aria-labelledby="projects-title">
+        <div class="projects__media">
+          <img
+            src="assets/images/home/projects-feature-1774.webp"
+            srcset="
+              assets/images/home/projects-feature-960.webp   960w,
+              assets/images/home/projects-feature-1774.webp 1774w
+            "
+            sizes="(max-width: 1023px) 100vw, 867px"
+            width="1774"
+            height="887"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div class="container">
+          <div class="projects__intro" data-reveal>
+            <div class="section-head">
+              <p class="eyebrow">Our Projects</p>
+              <h2 class="h2" id="projects-title">
+                <span>Real Projects.</span> <span class="text-gold">Lasting Impact.</span>
+              </h2>
+            </div>
+            <p>
+              Explore a selection of our successful projects across construction, travel, general
+              services and technology.
+            </p>
+            <a class="btn" href="projects.html">
+              View All Projects
+              <span class="btn__badge"
+                ><span class="icon icon--arrow" aria-hidden="true"></span
+              ></span>
+            </a>
+          </div>
+
+          <ul class="sector-grid list-reset" role="list" data-reveal-group>
+            <li data-reveal>
+              <a class="sector-card g-border" href="construction-contracting.html">
+                <img
+                  class="sector-card__img"
+                  src="assets/images/projects/construction-contracting-card-interim.webp"
+                  width="480"
+                  height="212"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span
+                  class="icon icon--lg icon--hard-hat sector-card__icon"
+                  aria-hidden="true"
+                ></span>
+                <h3 class="sector-card__title">General Contracting</h3>
+                <ul class="sector-card__tags list-reset" aria-label="Focus areas">
+                  <li>Contracting</li>
+                  <li>Project Support</li>
+                </ul>
+                <span class="sector-card__rule" aria-hidden="true"></span>
+              </a>
+            </li>
+            <li data-reveal>
+              <a class="sector-card g-border" href="travel-tourism.html">
+                <img
+                  class="sector-card__img"
+                  src="assets/images/projects/travel-tourism-card-interim.webp"
+                  width="480"
+                  height="212"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="icon icon--lg icon--plane sector-card__icon" aria-hidden="true"></span>
+                <h3 class="sector-card__title">Travel &amp; Tourism</h3>
+                <ul class="sector-card__tags list-reset" aria-label="Focus areas">
+                  <li>Flights</li>
+                  <li>Hotels</li>
+                  <li>Holiday Packages</li>
+                </ul>
+                <span class="sector-card__rule" aria-hidden="true"></span>
+              </a>
+            </li>
+            <li data-reveal>
+              <a class="sector-card g-border" href="general-services.html">
+                <img
+                  class="sector-card__img"
+                  src="assets/images/projects/general-services-card-interim.webp"
+                  width="480"
+                  height="212"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="icon icon--lg icon--gear sector-card__icon" aria-hidden="true"></span>
+                <h3 class="sector-card__title">General Services</h3>
+                <ul class="sector-card__tags list-reset" aria-label="Focus areas">
+                  <li>Business Support</li>
+                  <li>Operational Support</li>
+                </ul>
+                <span class="sector-card__rule" aria-hidden="true"></span>
+              </a>
+            </li>
+            <li data-reveal>
+              <a class="sector-card g-border" href="technology-digital-solutions.html">
+                <img
+                  class="sector-card__img"
+                  src="assets/images/projects/technology-digital-card-interim.webp"
+                  width="480"
+                  height="212"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="icon icon--lg icon--code sector-card__icon" aria-hidden="true"></span>
+                <h3 class="sector-card__title">Technology</h3>
+                <ul class="sector-card__tags list-reset" aria-label="Focus areas">
+                  <li>Websites</li>
+                  <li>Digital Platforms</li>
+                  <li>Tech Solutions</li>
+                </ul>
+                <span class="sector-card__rule" aria-hidden="true"></span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===================== CTA ===================== -->
+      <section class="cta" aria-labelledby="cta-title">
+        <div class="container">
+          <div class="cta-banner g-border" data-reveal>
+            <div class="cta-banner__text">
+              <h2 class="h2" id="cta-title">
+                Let’s build <span class="text-gold">what’s next?</span>
+              </h2>
+              <p>Partner with Solid Crown for integrated, reliable and future-ready solutions.</p>
+            </div>
+            <a class="btn btn--primary" href="contact.html">
+              Request a consultation
+              <span class="btn__badge"
+                ><span class="icon icon--arrow" aria-hidden="true"></span
+              ></span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== Contact ===================== -->
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <div class="container">
+          <div class="contact-panel g-border" data-reveal>
+            <div class="contact-panel__main">
+              <div>
+                <div class="section-head">
+                  <p class="eyebrow">Get In Touch</p>
+                  <h2 class="h2" id="contact-title">
+                    Connect <span class="text-gold">With Us</span>
+                  </h2>
+                </div>
+                <p class="lead">
+                  Have a project, inquiry or partnership in mind? We’re here to help.
+                </p>
+              </div>
+              <ul class="contact-cards list-reset" role="list">
+                <li>
+                  <a class="info-card g-border" href="tel:+966547387986">
+                    <span
+                      class="icon icon--xl icon--whatsapp info-card__icon"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="info-card__divider" aria-hidden="true"></span>
+                    <span class="info-card__body">
+                      <span class="info-card__label">Phone or WhatsApp</span>
+                      <span class="info-card__value">0547387986</span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="info-card g-border" href="mailto:Sales@solidcrown.online">
+                    <span
+                      class="icon icon--xl icon--mail info-card__icon"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="info-card__divider" aria-hidden="true"></span>
+                    <span class="info-card__body">
+                      <span class="info-card__label">Email</span>
+                      <span class="info-card__value info-card__value--sm"
+                        >Sales@solidcrown.online</span
+                      >
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <div class="info-card g-border">
+                    <span
+                      class="icon icon--xl icon--location info-card__icon"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="info-card__divider" aria-hidden="true"></span>
+                    <span class="info-card__body">
+                      <span class="info-card__label">Location</span>
+                      <span class="info-card__value info-card__value--sm"
+                        >Riyadh, Kingdom of Saudi Arabia</span
+                      >
+                    </span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <span class="contact-panel__divider" aria-hidden="true"></span>
+            <div class="contact-panel__aside">
+              <a
+                class="qr-card"
+                href="https://wa.me/966547387986"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img
+                  src="assets/images/contact/whatsapp-qr.svg"
+                  width="37"
+                  height="37"
+                  alt="QR code linking to WhatsApp chat with Solid Crown at wa.me/966547387986"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="qr-card__label"
+                  >WhatsApp Chat <span class="icon icon--external" aria-hidden="true"></span
+                ></span>
+                <span class="visually-hidden">(opens in a new tab)</span>
+              </a>
+              <p class="qr-caption">
+                <span class="icon icon--md icon--scan" aria-hidden="true"></span> Scan the code to
+                start a WhatsApp chat with us.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div data-component="site-footer"></div>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "release": "solidcrown-online-deploy-2026-11-16-v5",
+  "built": "2026-11-16T18:58:36.637Z",
+  "css": {
+    "css/base.css": "f934bc1d05",
+    "css/components.css": "66b56c11fc",
+    "css/fonts.css": "5e5dd03a99",
+    "css/sections.css": "4190dfc130",
+    "css/tokens.css": "d6cf427e3e",
+    "js/components.js": "d48565799e",
+    "js/contact-form.js": "44ddedecbb",
+    "js/main.js": "503da81588",
+    "js/projects.js": "d76409fabd"
+  }
+}

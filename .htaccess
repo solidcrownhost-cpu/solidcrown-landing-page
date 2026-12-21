@@ -1,0 +1,87 @@
+# ==========================================================================
+# Solid Crown — Apache / LiteSpeed configuration (Spaceship shared hosting)
+# Upload together with the site files to the web root (public_html).
+# ==========================================================================
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+# --- Canonical host & HTTPS (301) -------------------------------------------
+# SSL is active for solidcrown.online. Each rule sends visitors straight to the
+# final https://solidcrown.online URL in a single hop. Conditions prevent
+# loops: requests that are already HTTPS (directly or via a proxy that sets
+# X-Forwarded-Proto) on the apex host are never redirected.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1) www → apex (any scheme)
+  RewriteCond %{HTTP_HOST} ^www\.solidcrown\.online$ [NC]
+  RewriteRule ^ https://solidcrown.online%{REQUEST_URI} [L,R=301]
+
+  # 2) /ar → /ar/ directly on https (avoids a scheme-less DirectorySlash hop)
+  RewriteRule ^ar$ https://solidcrown.online/ar/ [L,R=301]
+
+  # 3) Careers page removed (client request, 2026-11-16): permanent redirect to
+  #    the home page of the same language, in one hop.
+  RewriteRule ^careers(?:\.html)?/?$ https://solidcrown.online/ [L,R=301]
+  RewriteRule ^ar/careers(?:\.html)?/?$ https://solidcrown.online/ar/ [L,R=301]
+
+  # 4) http → https (apex)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# --- Block non-deployable files/folders if they are uploaded by mistake ----
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(docs|design-source|reports|node_modules|tools|tests|i18n|deploy|\.lighthouseci|\.vscode)(/|$) - [F,L]
+</IfModule>
+# Hidden files (.htaccess, .env, .git*, …). Directories such as .well-known/
+# (used for SSL validation) are not affected by FilesMatch.
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^(package(-lock)?\.json|eslint\.config\.js|lighthouserc\.json|\.prettierrc\.json|\.prettierignore|\.editorconfig|\.gitignore)$">
+  Require all denied
+</FilesMatch>
+
+# --- MIME types ---------------------------------------------------------------
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType image/svg+xml .svg
+  AddType font/woff2 .woff2
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
+# --- Compression --------------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript application/json application/manifest+json image/svg+xml application/xml
+</IfModule>
+
+# --- Caching ------------------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 month"
+  ExpiresByType text/html "access plus 0 seconds"
+  # CSS/JS file names are not fingerprinted: keep their lifetime short so
+  # updates reach visitors within a week. Images/fonts change rarely.
+  ExpiresByType text/css "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
+  ExpiresByType text/javascript "access plus 1 week"
+  ExpiresByType image/webp "access plus 6 months"
+  ExpiresByType image/png "access plus 6 months"
+  ExpiresByType image/jpeg "access plus 6 months"
+  ExpiresByType image/svg+xml "access plus 6 months"
+  ExpiresByType image/x-icon "access plus 6 months"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+# --- Security headers -----------------------------------------------------------
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>

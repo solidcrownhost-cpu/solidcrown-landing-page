@@ -1,0 +1,35 @@
+{
+  "name": "solid-crown-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Solid Crown corporate website: static HTML/CSS/vanilla JS. Dev tooling only; no runtime dependencies.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "serve": "node tools/dev-server.mjs 8000",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "node tools/stamp-assets.mjs --check && npm run i18n:check && npm run lint && npm run format:check",
+    "lighthouse": "lhci autorun",
+    "lighthouse:desktop": "lhci autorun --collect.settings.preset=desktop --upload.outputDir=./reports/lighthouse-desktop",
+    "serve:python": "python3 -m http.server 8000 --bind 127.0.0.1",
+    "i18n": "node tools/build-i18n.mjs",
+    "i18n:check": "node tools/build-i18n.mjs --check",
+    "test": "node tests/qa.mjs",
+    "stamp": "node tools/stamp-assets.mjs",
+    "release": "node tools/release.mjs",
+    "verify:live": "node tools/verify-live.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@lhci/cli": "^0.16.1",
+    "eslint": "^10.14.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1"
+  }
+}

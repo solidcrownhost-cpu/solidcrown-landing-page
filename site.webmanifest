@@ -1,0 +1,13 @@
+{
+  "name": "Solid Crown",
+  "short_name": "Solid Crown",
+  "description": "A diversified business group delivering integrated solutions across construction, travel, business services and technology.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#282A2E",
+  "theme_color": "#080B10",
+  "icons": [
+    { "src": "/assets/images/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/images/brand/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,166 @@
+// Builds the Arabic pages (ar/*.html) from the English pages + i18n/ar.json.
+// Node built-ins only. The English HTML stays the single source of structure;
+// this script swaps text, direction, locale metadata and relative paths.
+//
+//   node tools/build-i18n.mjs            write ar/*.html
+//   node tools/build-i18n.mjs --check    fail if a translation is missing or ar/ is stale
+//   node tools/build-i18n.mjs --missing  print untranslated strings as JSON (for translators)
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { join, resolve } from "node:path";
+
+const ROOT = resolve(import.meta.dirname, "..");
+const SITE = "https://solidcrown.online/";
+const PAGES = [
+  "index.html",
+  "about.html",
+  "divisions.html",
+  "projects.html",
+  "partners.html",
+  "contact.html",
+  "construction-contracting.html",
+  "travel-tourism.html",
+  "general-services.html",
+  "business-management.html",
+  "hospitality.html",
+  "technology-digital-solutions.html",
+];
+const MODE = process.argv[2] || "--write";
+
+/** Text that is identical in both languages (numbers, emails, phone, handles). */
+const isLanguageNeutral = (text) =>
+  !/[A-Za-z]/.test(text) ||
+  /^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(text) || // email
+  /^@[\w.]+$/.test(text) || // social handle
+  /^https?:\/\//.test(text);
+
+const TRANSLATED_ATTRS = ["alt", "aria-label", "title", "placeholder"];
+const TRANSLATED_META =
+  /\b(?:name|property)="(?:description|og:title|og:description|og:image:alt)"/;
+const URL_ATTRS = ["href", "src", "srcset", "imagesrcset"];
+const isRelative = (url) => url && !/^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(url);
+const prefix = (url) => (isRelative(url) ? "../" + url : url);
+// Links to pages that have an Arabic version stay inside ar/ (same language);
+// everything else (assets, CSS, JS, 404) resolves to the shared copy at the root.
+const hasArabicPage = (url) => PAGES.includes(url.split(/[?#]/)[0]);
+const prefixHref = (url) => (isRelative(url) && !hasArabicPage(url) ? "../" + url : url);
+const prefixSrcset = (value) =>
+  value.replace(/(^|,)(\s*)([^\s,]+)/g, (m, sep, ws, url) => sep + ws + prefix(url));
+
+function translator(dict, missing, used) {
+  return (raw) => {
+    const core = raw.replace(/\s+/g, " ").trim();
+    if (!core || isLanguageNeutral(core)) return raw;
+    if (!(core in dict)) {
+      missing.add(core);
+      return raw;
+    }
+    used.add(core);
+    const lead = raw.match(/^\s*/)[0];
+    const trail = raw.match(/\s*$/)[0];
+    return lead + dict[core] + trail;
+  };
+}
+
+function convert(html, file, t) {
+  const path = file === "index.html" ? "" : file;
+  const tokens = html.split(
+    /(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->|<[^>]+>)/,
+  );
+  const out = tokens.map((tok) => {
+    if (!tok) return tok;
+    if (!tok.startsWith("<")) return t(tok); // text node
+    if (/^<!--/.test(tok)) return tok;
+    if (/^<(?:script|style)/i.test(tok)) {
+      // Contents untouched; only fix relative src on the opening tag.
+      return tok.replace(/^<script\b[^>]*>/i, (open) =>
+        open.replace(/(\ssrc=")([^"]*)(")/, (m, a, v, e) => a + prefix(v) + e),
+      );
+    }
+    let tag = tok;
+
+    if (/^<html\b/i.test(tag))
+      return tag.replace('lang="en"', 'lang="ar"').replace('dir="ltr"', 'dir="rtl"');
+    if (/^<body\b/i.test(tag)) return tag.replace(/<body\b/, '<body data-root="../"');
+
+    // Canonical + og:url point to the Arabic URL (hreflang alternates stay as-is).
+    if (/rel="canonical"/.test(tag))
+      tag = tag.replace(`href="${SITE}${path}"`, `href="${SITE}ar/${path}"`);
+    if (/property="og:url"/.test(tag))
+      tag = tag.replace(`content="${SITE}${path}"`, `content="${SITE}ar/${path}"`);
+    if (/property="og:locale"/.test(tag)) tag = tag.replace('content="en_US"', 'content="ar_SA"');
+    if (/property="og:locale:alternate"/.test(tag))
+      tag = tag.replace('content="ar_SA"', 'content="en_US"');
+
+    for (const a of TRANSLATED_ATTRS) {
+      tag = tag.replace(new RegExp(`(\\s${a}=")([^"]*)(")`, "g"), (m, s, v, e) => s + t(v) + e);
+    }
+    if (/^<meta\b/i.test(tag) && TRANSLATED_META.test(tag)) {
+      tag = tag.replace(/(\scontent=")([^"]*)(")/, (m, s, v, e) => s + t(v) + e);
+    }
+    if (!/rel="alternate"/.test(tag)) {
+      for (const a of URL_ATTRS) {
+        tag = tag.replace(
+          new RegExp(`(\\s${a}=")([^"]*)(")`, "g"),
+          (m, s, v, e) =>
+            s +
+            (a.endsWith("srcset") ? prefixSrcset(v) : a === "href" ? prefixHref(v) : prefix(v)) +
+            e,
+        );
+      }
+    }
+    return tag;
+  });
+  // Arabic pages: preload the Arabic font so text does not reflow on swap.
+  const body = out
+    .join("")
+    .replace(
+      /(\n\s*)(<link rel="stylesheet" href="\.\.\/css\/fonts\.css(?:\?v=[\w-]+)?" \/>)/,
+      '$1<link rel="preload" href="../assets/fonts/cairo-arabic-variable.woff2" as="font" type="font/woff2" crossorigin />$1$2',
+    );
+  return body.replace(
+    /^<!doctype html>\n/i,
+    `<!doctype html>\n<!-- GENERATED by tools/build-i18n.mjs from ../${file} + i18n/ar.json. Do not edit; run "npm run i18n". -->\n`,
+  );
+}
+
+const dict = JSON.parse(await readFile(join(ROOT, "i18n/ar.json"), "utf8")).strings;
+const missing = new Set();
+const used = new Set();
+const t = translator(dict, missing, used);
+const results = [];
+for (const file of PAGES) {
+  const html = await readFile(join(ROOT, file), "utf8");
+  results.push([file, convert(html, file, t)]);
+}
+
+if (MODE === "--missing") {
+  console.log(JSON.stringify(Object.fromEntries([...missing].map((k) => [k, ""])), null, 2));
+  process.exit(0);
+}
+if (missing.size) {
+  console.error(`✖ ${missing.size} untranslated string(s):`);
+  for (const m of missing) console.error("  - " + m);
+  process.exit(1);
+}
+const unused = Object.keys(dict).filter((k) => !used.has(k));
+if (unused.length)
+  console.warn(`⚠ ${unused.length} unused translation key(s): ${unused.join(" | ")}`);
+
+if (MODE === "--check") {
+  const stale = [];
+  for (const [file, html] of results) {
+    const current = await readFile(join(ROOT, "ar", file), "utf8").catch(() => "");
+    if (current !== html) stale.push("ar/" + file);
+  }
+  if (stale.length) {
+    console.error(`✖ Out of date (run "npm run i18n"): ${stale.join(", ")}`);
+    process.exit(1);
+  }
+  console.log(
+    `✔ ${results.length} Arabic pages up to date; ${used.size} strings translated, 0 missing.`,
+  );
+} else {
+  await mkdir(join(ROOT, "ar"), { recursive: true });
+  for (const [file, html] of results) await writeFile(join(ROOT, "ar", file), html);
+  console.log(`✔ Wrote ${results.length} Arabic pages to ar/ (${used.size} strings translated).`);
+}

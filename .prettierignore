@@ -1,0 +1,26 @@
+# Dependencies & generated output
+node_modules/
+package-lock.json
+reports/
+.lighthouseci/
+
+# Original Figma exports and design references (never reformat)
+design-source/
+
+# Binary / optimized assets (SVG icons and the QR code are hand-tuned)
+assets/
+
+# Hosting config and misc
+.htaccess
+*.pdf
+favicon.ico
+
+# Editor settings (user-owned)
+.vscode/
+
+# Deployment packages
+deploy/
+
+# Generated Arabic pages (tools/build-i18n.mjs)
+ar/
+build.json

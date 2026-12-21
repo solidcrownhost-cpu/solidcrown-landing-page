@@ -1,0 +1,25 @@
+# Dependencies and generated output
+node_modules/
+reports/
+.lighthouseci/
+deploy/
+tools/__pycache__/
+*.zip
+
+# Internal material: never published (public repository)
+docs/
+design-source/
+*.pdf
+.vscode/
+
+# Secrets and local environment
+.env
+.env.*
+*.pem
+*.key
+id_*
+known_hosts*
+
+# OS / editor noise
+.DS_Store
+*.log
