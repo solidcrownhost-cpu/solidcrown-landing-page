@@ -2,7 +2,7 @@
 node_modules/
 reports/
 .lighthouseci/
-deploy/
+/deploy/
 tools/__pycache__/
 *.zip
 
