@@ -19,13 +19,22 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTP_HOST} ^www\.solidcrown\.online$ [NC]
   RewriteRule ^ https://solidcrown.online%{REQUEST_URI} [L,R=301]
 
-  # 2) /ar → /ar/ directly on https (avoids a scheme-less DirectorySlash hop)
-  RewriteRule ^ar$ https://solidcrown.online/ar/ [L,R=301]
-
-  # 3) Careers page removed (client request, 2026-11-16): permanent redirect to
-  #    the home page of the same language, in one hop.
+  # 2a) Careers page removed (client request, 2026-11-16): permanent redirect to the home page.
   RewriteRule ^careers(?:\.html)?/?$ https://solidcrown.online/ [L,R=301]
-  RewriteRule ^ar/careers(?:\.html)?/?$ https://solidcrown.online/ar/ [L,R=301]
+  RewriteRule ^ar/careers(?:\.html)?/?$ https://solidcrown.online/ [L,R=301]
+  RewriteRule ^en/careers(?:\.html)?/?$ https://solidcrown.online/en/ [L,R=301]
+
+  # 2) Arabic is the primary language and lives at the site root; English lives under /en/.
+  #    Legacy /ar/ URLs (published before 2026-12) redirect permanently, in one hop, to the equivalent
+  #    page at the root. /en → /en/ goes straight to https (avoids a scheme-less DirectorySlash hop).
+  RewriteRule ^en$ https://solidcrown.online/en/ [L,R=301]
+  RewriteRule ^ar/?$ https://solidcrown.online/ [L,R=301]
+  RewriteRule ^ar/index\.html$ https://solidcrown.online/ [L,R=301]
+  # Retired pages (hospitality and general services were replaced by the six divisions in V2):
+  RewriteRule ^ar/(?:hospitality|general-services)\.html$ https://solidcrown.online/divisions.html [L,R=301]
+  RewriteRule ^(?:hospitality|general-services)\.html$ https://solidcrown.online/divisions.html [L,R=301]
+  RewriteRule ^en/(?:hospitality|general-services)\.html$ https://solidcrown.online/en/divisions.html [L,R=301]
+  RewriteRule ^ar/([a-z0-9-]+\.html)$ https://solidcrown.online/$1 [L,R=301]
 
   # 4) http → https (apex)
   RewriteCond %{HTTPS} !=on
@@ -36,7 +45,7 @@ ErrorDocument 404 /404.html
 # --- Block non-deployable files/folders if they are uploaded by mistake ----
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^(docs|design-source|reports|node_modules|tools|tests|i18n|deploy|\.lighthouseci|\.vscode)(/|$) - [F,L]
+  RewriteRule ^(docs|design-source|reports|node_modules|tools|tests|i18n|src|deploy|\.lighthouseci|\.vscode)(/|$) - [F,L]
 </IfModule>
 # Hidden files (.htaccess, .env, .git*, …). Directories such as .well-known/
 # (used for SSL validation) are not affected by FilesMatch.

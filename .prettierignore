@@ -21,6 +21,8 @@ favicon.ico
 # Deployment packages
 /deploy/
 
-# Generated Arabic pages (tools/build-i18n.mjs)
-ar/
+# Generated pages (tools/build-i18n.mjs): Arabic at the site root, English under en/
+en/
+/*.html
+!/404.html
 build.json

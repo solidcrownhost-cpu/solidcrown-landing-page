@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Page Not Found | Solid Crown</title>
+    <title>الصفحة غير موجودة | سوليد كرون</title>
     <meta
       name="description"
-      content="The page you are looking for could not be found. Return to the Solid Crown home page or contact our team."
+      content="الصفحة المطلوبة غير موجودة. عد إلى الصفحة الرئيسية لسوليد كرون أو تواصل مع فريقنا."
     />
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#080B10" />
@@ -18,35 +18,36 @@
     <link rel="stylesheet" href="css/fonts.css?v=5e5dd03a99" />
     <link rel="stylesheet" href="css/tokens.css?v=d6cf427e3e" />
     <link rel="stylesheet" href="css/base.css?v=f934bc1d05" />
-    <link rel="stylesheet" href="css/components.css?v=41b6be41eb" />
-    <link rel="stylesheet" href="css/sections.css?v=940da45738" />
+    <link rel="stylesheet" href="css/components.css?v=54eec0169b" />
+    <link rel="stylesheet" href="css/sections.css?v=d7025e1371" />
     <script>
-      /* One 404 page serves every missing URL: show Arabic when the missing URL
-         is under /ar/ or the visitor chose Arabic (sc-lang). No redirect. */
+      /* One 404 page serves every missing URL. Arabic is the default; English is shown
+         when the missing URL is under /en/ or the visitor chose English (sc-lang). No redirect. */
       (function () {
         var d = document.documentElement;
         d.classList.add("js");
-        var ar = /^\/ar(\/|$)/.test(location.pathname);
+        var en = /^\/en(\/|$)/.test(location.pathname);
         try {
-          if (!ar && localStorage.getItem("sc-lang") === "ar") ar = true;
+          var pref = localStorage.getItem("sc-lang");
+          if (!en && !/^\/ar(\/|$)/.test(location.pathname) && pref === "en") en = true;
         } catch (e) {
           /* storage unavailable */
         }
-        if (ar) {
-          d.lang = "ar";
-          d.dir = "rtl";
-          document.title = "الصفحة غير موجودة | سوليد كرون";
+        if (en) {
+          d.lang = "en";
+          d.dir = "ltr";
+          document.title = "Page Not Found | Solid Crown";
         }
       })();
     </script>
     <style>
-      html[lang="ar"] [data-l="en"],
-      html:not([lang="ar"]) [data-l="ar"] {
+      html[lang="en"] [data-l="ar"],
+      html:not([lang="en"]) [data-l="en"] {
         display: none !important;
       }
     </style>
-    <script src="js/components.js?v=a9584de7d3" defer></script>
-    <script src="js/main.js?v=503da81588" defer></script>
+    <script src="js/components.js?v=5ff19b6f1b" defer></script>
+    <script src="js/main.js?v=364fe44c23" defer></script>
   </head>
   <body data-page="404">
     <div data-component="site-header"></div>
@@ -59,13 +60,13 @@
             <h1 class="h2">Page not found</h1>
             <p class="lead">The page you are looking for doesn’t exist or has been moved.</p>
             <div class="btn-row" style="justify-content: center">
-              <a class="btn btn--primary" href="index.html">
+              <a class="btn btn--primary" href="en/">
                 Back to Home
                 <span class="btn__badge"
                   ><span class="icon icon--arrow" aria-hidden="true"></span
                 ></span>
               </a>
-              <a class="btn" href="contact.html">
+              <a class="btn" href="en/contact.html">
                 Contact us
                 <span class="btn__badge"
                   ><span class="icon icon--arrow" aria-hidden="true"></span
@@ -82,13 +83,13 @@
             <h1 class="h2">الصفحة غير موجودة</h1>
             <p class="lead">الصفحة التي تبحث عنها غير موجودة أو تم نقلها.</p>
             <div class="btn-row" style="justify-content: center">
-              <a class="btn btn--primary" href="ar/index.html">
+              <a class="btn btn--primary" href="./">
                 العودة إلى الرئيسية
                 <span class="btn__badge"
                   ><span class="icon icon--arrow" aria-hidden="true"></span
                 ></span>
               </a>
-              <a class="btn" href="ar/contact.html">
+              <a class="btn" href="contact.html">
                 اتصل بنا
                 <span class="btn__badge"
                   ><span class="icon icon--arrow" aria-hidden="true"></span

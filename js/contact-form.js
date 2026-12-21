@@ -1,7 +1,7 @@
 /* ==========================================================================
    Solid Crown — Contact form (mailto, no backend)
    Validates the form, then opens the visitor's email app with a prefilled
-   message to Sales@solidcrown.online. Nothing is sent by the website itself,
+   message to sales@solidcrown.online. Nothing is sent by the website itself,
    so no "sent" confirmation is ever shown — only instructions to press Send.
    Messages come from <template id="cf-i18n"> (translated per language).
    ========================================================================== */
@@ -11,16 +11,20 @@
   const form = document.getElementById("contact-form");
   if (!form) return;
 
-  const SUBJECT = "New Contact Inquiry - Solid Crown";
-  const recipient = form.dataset.recipient || "Sales@solidcrown.online";
+  const SUBJECT_BASE = "New Contact Inquiry - Solid Crown";
+  const recipient = form.dataset.recipient || "sales@solidcrown.online";
   const tpl = document.getElementById("cf-i18n");
   const t = (key) => tpl?.content.querySelector(`[data-key="${key}"]`)?.textContent.trim() || key;
 
   const fields = {
     name: form.querySelector("#cf-name"),
+    company: form.querySelector("#cf-company"),
     email: form.querySelector("#cf-email"),
-    country: form.querySelector("#cf-country"),
+    dial: form.querySelector("#cf-dial"),
     phone: form.querySelector("#cf-phone"),
+    country: form.querySelector("#cf-country"),
+    sector: form.querySelector("#cf-sector"),
+    service: form.querySelector("#cf-service"),
     message: form.querySelector("#cf-message"),
   };
   const phoneGroup = form.querySelector(".phone-group");
@@ -31,6 +35,7 @@
   const copyTextWrap = form.querySelector("#cf-copy-text-wrap");
   const copiedOk = copied ? copied.textContent.trim() : "";
   let lastBody = "";
+  let subject = SUBJECT_BASE;
 
   // No spaces, one "@", a domain made of non-empty labels, and a 2+ letter ending.
   const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/;
@@ -58,6 +63,27 @@
     return /^\d{6,15}$/.test(national) ? `${countryCode} ${national}` : null;
   };
 
+  const selectedText = (select) => select.selectedOptions[0]?.textContent.trim() || "";
+
+  // The requested service list shows only the services of the chosen division.
+  const syncServices = () => {
+    const sector = fields.sector.value;
+    fields.service.querySelectorAll("optgroup").forEach((group) => {
+      const show = !sector || sector === "other" || group.dataset.sector === sector;
+      group.hidden = !show;
+      group.disabled = !show;
+    });
+    if (fields.service.selectedOptions[0]?.parentElement.disabled) fields.service.value = "";
+  };
+  fields.sector.addEventListener("change", syncServices);
+
+  // ?sector=travel (links from the division pages) preselects the division.
+  const requested = new URLSearchParams(location.search).get("sector");
+  if (requested && [...fields.sector.options].some((o) => o.value === requested)) {
+    fields.sector.value = requested;
+  }
+  syncServices();
+
   const setError = (input, message) => {
     const err = form.querySelector(`#${input.id}-error`);
     if (err) err.textContent = message || "";
@@ -70,7 +96,8 @@
     const name = fields.name.value.trim();
     const email = fields.email.value.trim();
     const message = fields.message.value.trim();
-    const phone = normalisePhone(fields.phone.value, fields.country.value);
+    const phone = normalisePhone(fields.phone.value, fields.dial.value);
+    const sector = fields.sector.value;
 
     setError(fields.name, name ? "" : t("nameRequired"));
     if (!name) errors.push(fields.name);
@@ -83,18 +110,36 @@
     setError(fields.phone, phone === null ? t("phoneInvalid") : "");
     if (phone === null) errors.push(fields.phone);
 
+    setError(fields.sector, sector ? "" : t("sectorRequired"));
+    if (!sector) errors.push(fields.sector);
+
     setError(fields.message, message ? "" : t("messageRequired"));
     if (!message) errors.push(fields.message);
 
-    return { errors, name, email, phone, message };
+    return {
+      errors,
+      name,
+      email,
+      phone,
+      message,
+      company: fields.company.value.trim(),
+      country: fields.country.value.trim(),
+      sector: selectedText(fields.sector),
+      sectorCode: sector,
+      service: fields.service.value ? selectedText(fields.service) : "",
+    };
   };
 
   // CRLF line breaks, as RFC 6068 specifies for mailto bodies.
-  const buildBody = ({ name, email, phone, message }) =>
+  const buildBody = ({ name, company, email, phone, country, sector, service, message }) =>
     [
       `${t("labelName")}: ${name}`,
+      `${t("labelCompany")}: ${company || t("notProvided")}`,
       `${t("labelEmail")}: ${email}`,
       `${t("labelPhone")}: ${phone || t("notProvided")}`,
+      `${t("labelCountry")}: ${country || t("notProvided")}`,
+      `${t("labelSector")}: ${sector}`,
+      `${t("labelService")}: ${service || t("notProvided")}`,
       "",
       `${t("labelMessage")}:`,
       message.replace(/\r?\n/g, "\r\n"),
@@ -119,7 +164,8 @@
       return;
     }
     lastBody = buildBody(result);
-    const url = `mailto:${recipient}?subject=${encodeURIComponent(SUBJECT)}&body=${encodeURIComponent(lastBody)}`;
+    subject = `${SUBJECT_BASE} - ${result.sectorCode}`;
+    const url = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lastBody)}`;
 
     // Instructions (not a success message), then hand off to the email app.
     copied.hidden = true;
@@ -131,7 +177,7 @@
   });
 
   const fullText = () =>
-    `${t("labelTo")}: ${recipient}\n${t("labelSubject")}: ${SUBJECT}\n\n${lastBody.replace(/\r\n/g, "\n")}`;
+    `${t("labelTo")}: ${recipient}\n${t("labelSubject")}: ${subject}\n\n${lastBody.replace(/\r\n/g, "\n")}`;
 
   // Older browsers / non-secure contexts: copy through a temporary selection.
   const legacyCopy = (text) => {

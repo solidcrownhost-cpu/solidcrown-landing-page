@@ -535,7 +535,7 @@
 }
 
 /* Tablet & mobile navigation (drawer) */
-@media (max-width: 1279px) {
+@media (max-width: 1599px) {
   .site-nav__list {
     gap: 18px;
   }
@@ -547,7 +547,7 @@
   }
 }
 
-@media (max-width: 1099px) {
+@media (max-width: 1439px) {
   :root {
     --header-height: var(--header-height-sm);
   }
@@ -721,9 +721,9 @@
   }
 }
 
-/* Narrow desktops (1100–1399): the nav + language switcher fill the bar, so the
+/* Narrow desktops (1440–1599): the nav + language switcher fill the bar, so the
    header CTA is dropped there ("Contact" stays in the nav). 1440 keeps Figma. */
-@media (min-width: 1100px) and (max-width: 1399px) {
+@media (min-width: 1440px) and (max-width: 1599px) {
   .site-header__cta {
     display: none;
   }

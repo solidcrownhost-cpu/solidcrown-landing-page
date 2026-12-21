@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      /* Runs before CSS: flags JS, and honours a saved language choice (sc-lang)
+         by switching to the same page in that language. Crawlers have no
+         localStorage, so every URL stays indexable. Arabic is served at the site
+         root, English under /en/. */
+      (function () {
+        var d = document.documentElement;
+        d.classList.add("js");
+        try {
+          var pref = localStorage.getItem("sc-lang");
+          if ((pref === "ar" || pref === "en") && pref !== d.lang) {
+            var file = location.pathname.split("/").pop();
+            if (file === "index.html") file = "";
+            location.replace(
+              (d.lang === "ar" ? "en/" : "../") + file + location.search + location.hash,
+            );
+          }
+        } catch (e) {
+          /* storage unavailable: stay on this page */
+        }
+      })();
+    </script>
+    <title>Clients &amp; Partners | Solid Crown</title>
+    <meta
+      name="description"
+      content="The clients Solid Crown serves: pharmaceutical companies, business groups, Gulf government entities and universities, and local and foreign investors."
+    />
+    <link rel="canonical" href="https://solidcrown.online/partners.html" />
+    <meta name="theme-color" content="#080B10" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Solid Crown" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_SA" />
+    <meta property="og:title" content="Clients &amp; Partners | Solid Crown" />
+    <meta
+      property="og:description"
+      content="The clients Solid Crown serves: pharmaceutical companies, business groups, Gulf government entities and universities, and local and foreign investors."
+    />
+    <meta property="og:url" content="https://solidcrown.online/partners.html" />
+    <meta
+      property="og:image"
+      content="https://solidcrown.online/assets/images/brand/og-image-1200x630.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Modern glass office building at dusk" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/brand/favicon-32.png" />
+    <link rel="apple-touch-icon" href="assets/images/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link
+      rel="preload"
+      href="assets/fonts/poppins-600-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/fonts/poppins-500-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="assets/images/heroes/partners-photo-1672.webp"
+      imagesrcset="assets/images/heroes/partners-photo-960.webp 960w, assets/images/heroes/partners-photo-1672.webp 1672w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
+    <link rel="stylesheet" href="css/fonts.css?v=5e5dd03a99" />
+    <link rel="stylesheet" href="css/tokens.css?v=d6cf427e3e" />
+    <link rel="stylesheet" href="css/base.css?v=f934bc1d05" />
+    <link rel="stylesheet" href="css/components.css?v=54eec0169b" />
+    <link rel="stylesheet" href="css/sections.css?v=d7025e1371" />
+    <script src="js/components.js?v=5ff19b6f1b" defer></script>
+    <script src="js/main.js?v=364fe44c23" defer></script>
+  </head>
+  <body data-page="partners" class="theme-night">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div data-component="site-header"></div>
+
+    <main id="main" tabindex="-1">
+      <section class="photo-hero photo-hero--partners" aria-labelledby="page-title">
+        <div class="photo-hero__frame">
+          <img
+            class="photo-hero__media"
+            src="assets/images/heroes/partners-photo-1672.webp"
+            srcset="
+              assets/images/heroes/partners-photo-960.webp   960w,
+              assets/images/heroes/partners-photo-1440.webp 1440w,
+              assets/images/heroes/partners-photo-1672.webp 1672w
+            "
+            sizes="(max-width: 767px) 100vw, (max-width: 1023px) 112vw, 100vw"
+            width="1672"
+            height="941"
+            alt=""
+            fetchpriority="high"
+          />
+          <div class="container photo-hero__content">
+            <p class="eyebrow">Clients &amp; Partners</p>
+            <h1 class="photo-hero__title" id="page-title">
+              <span>Trusted By</span> <span>Companies and Investors</span>
+            </h1>
+          </div>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="clients-title">
+        <div class="container">
+          <div data-reveal>
+            <div class="section-head">
+              <p class="eyebrow">Who we work with</p>
+              <h2 class="h2" id="clients-title">Clients we serve</h2>
+            </div>
+            <p class="lead why__lead">
+              We serve companies, groups and investors across our six divisions. The categories
+              below reflect the experience of our team.
+            </p>
+          </div>
+          <ul class="features list-reset" role="list" data-reveal-group>
+            <li class="feature-card g-border" data-reveal>
+              <span class="icon-tile"
+                ><span class="icon icon--shield-check icon--lg" aria-hidden="true"></span
+              ></span>
+              <div class="feature-card__body">
+                <h3 class="feature-card__title">Pharmaceutical companies</h3>
+                <p class="feature-card__text">
+                  Trips, groups, meetings and events for pharmaceutical companies, including events
+                  with more than 300 participants, as well as booking and distribution systems.
+                </p>
+              </div>
+            </li>
+            <li class="feature-card g-border" data-reveal>
+              <span class="icon-tile"
+                ><span class="icon icon--briefcase icon--lg" aria-hidden="true"></span
+              ></span>
+              <div class="feature-card__body">
+                <h3 class="feature-card__title">Business groups</h3>
+                <p class="feature-card__text">
+                  Management of travel bookings and the services connected to them.
+                </p>
+              </div>
+            </li>
+            <li class="feature-card g-border" data-reveal>
+              <span class="icon-tile"
+                ><span class="icon icon--people-group icon--lg" aria-hidden="true"></span
+              ></span>
+              <div class="feature-card__body">
+                <h3 class="feature-card__title">
+                  Government entities and universities in the Gulf
+                </h3>
+                <p class="feature-card__text">
+                  Organisation of group trips for government and university groups.
+                </p>
+              </div>
+            </li>
+            <li class="feature-card g-border" data-reveal>
+              <span class="icon-tile"
+                ><span class="icon icon--handshake icon--lg" aria-hidden="true"></span
+              ></span>
+              <div class="feature-card__body">
+                <h3 class="feature-card__title">Investors and entrepreneurs</h3>
+                <p class="feature-card__text">
+                  Company formation and corporate services for local and foreign investors and
+                  companies in Saudi Arabia and Egypt.
+                </p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+      <section class="section about-band" aria-labelledby="names-title">
+        <div class="container">
+          <div data-reveal>
+            <div class="section-head">
+              <p class="eyebrow">Names and logos</p>
+              <h2 class="h2" id="names-title">Client and partner names</h2>
+            </div>
+          </div>
+          <p class="note" data-reveal>
+            We do not publish client or partner names, or logos, without their approval. Once
+            approvals are confirmed, they will be added to this page.
+          </p>
+        </div>
+      </section>
+      <section class="cta-ready-wrap" aria-labelledby="cta-ready-title">
+        <div class="container">
+          <div class="cta-ready" data-reveal>
+            <img
+              class="cta-ready__media"
+              src="assets/images/home/about-building-800.webp"
+              srcset="
+                assets/images/home/about-building-800.webp   800w,
+                assets/images/home/about-building-1536.webp 1536w
+              "
+              sizes="(max-width: 1327px) 100vw, 1327px"
+              width="1536"
+              height="1024"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="cta-ready__text">
+              <h2 id="cta-ready-title">Ready to Work Together?</h2>
+              <p>
+                Tell us about your business and which division you need. Our team will reply to you.
+              </p>
+              <a class="btn btn--solid-gold" href="contact.html"
+                >Get in Touch <span class="icon icon--arrow-right" aria-hidden="true"></span
+              ></a>
+            </div>
+            <ul class="cta-ready__stats list-reset" role="list">
+              <li class="cta-ready__stat">
+                <span class="cta-ready__value" dir="ltr">6</span
+                ><span class="cta-ready__label">Business divisions</span>
+              </li>
+              <li class="cta-ready__stat">
+                <span class="cta-ready__value" dir="ltr">10+</span
+                ><span class="cta-ready__label"
+                  >Years of team experience in travel and tourism</span
+                >
+              </li>
+              <li class="cta-ready__stat">
+                <span class="cta-ready__value" dir="ltr">100+</span
+                ><span class="cta-ready__label">Clients supported in company formation</span>
+              </li>
+              <li class="cta-ready__stat">
+                <span class="cta-ready__value" dir="ltr">2</span
+                ><span class="cta-ready__label"
+                  >Markets for company formation: Saudi Arabia and Egypt</span
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div data-component="site-footer"></div>
+  </body>
+</html>

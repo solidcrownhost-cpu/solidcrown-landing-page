@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      /* Runs before CSS: flags JS, and honours a saved language choice (sc-lang)
+         by switching to the same page in that language. Crawlers have no
+         localStorage, so every URL stays indexable. Arabic is served at the site
+         root, English under /en/. */
+      (function () {
+        var d = document.documentElement;
+        d.classList.add("js");
+        try {
+          var pref = localStorage.getItem("sc-lang");
+          if ((pref === "ar" || pref === "en") && pref !== d.lang) {
+            var file = location.pathname.split("/").pop();
+            if (file === "index.html") file = "";
+            location.replace(
+              (d.lang === "ar" ? "en/" : "../") + file + location.search + location.hash,
+            );
+          }
+        } catch (e) {
+          /* storage unavailable: stay on this page */
+        }
+      })();
+    </script>
+    <title>Technology &amp; Digital Transformation | Solid Crown</title>
+    <meta
+      name="description"
+      content="Websites, applications, ERP, CRM and HR systems, hotel and travel booking platforms, API and payment integration, and warehouse systems with dashboards and reports."
+    />
+    <link rel="canonical" href="https://solidcrown.online/technology-digital-solutions.html" />
+    <meta name="theme-color" content="#080B10" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Solid Crown" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_SA" />
+    <meta property="og:title" content="Technology &amp; Digital Transformation | Solid Crown" />
+    <meta
+      property="og:description"
+      content="Websites, applications, ERP, CRM and HR systems, hotel and travel booking platforms, API and payment integration, and warehouse systems with dashboards and reports."
+    />
+    <meta property="og:url" content="https://solidcrown.online/technology-digital-solutions.html" />
+    <meta
+      property="og:image"
+      content="https://solidcrown.online/assets/images/brand/og-image-1200x630.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Modern glass office building at dusk" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/brand/favicon-32.png" />
+    <link rel="apple-touch-icon" href="assets/images/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link
+      rel="preload"
+      href="assets/fonts/poppins-600-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/fonts/poppins-500-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="assets/images/divisions/detail/technology-hero-1600.webp"
+      imagesrcset="assets/images/divisions/detail/technology-hero-900.webp 900w, assets/images/divisions/detail/technology-hero-1600.webp 1600w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
+    <link rel="stylesheet" href="css/fonts.css?v=5e5dd03a99" />
+    <link rel="stylesheet" href="css/tokens.css?v=d6cf427e3e" />
+    <link rel="stylesheet" href="css/base.css?v=f934bc1d05" />
+    <link rel="stylesheet" href="css/components.css?v=54eec0169b" />
+    <link rel="stylesheet" href="css/sections.css?v=d7025e1371" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{url:index.html}}" },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Business Divisions",
+            "item": "{{url:divisions.html}}"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Technology & Digital Transformation",
+            "item": "{{url:technology-digital-solutions.html}}"
+          }
+        ]
+      }
+    </script>
+    <script src="js/components.js?v=5ff19b6f1b" defer></script>
+    <script src="js/main.js?v=364fe44c23" defer></script>
+  </head>
+  <body data-page="divisions" class="theme-deep">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div data-component="site-header"></div>
+
+    <main id="main" tabindex="-1">
+      <section class="f-hero" style="--f-hero-overlay: 0.6" aria-labelledby="page-title">
+        <div class="f-hero__media">
+          <img
+            src="assets/images/divisions/detail/technology-hero-1600.webp"
+            srcset="
+              assets/images/divisions/detail/technology-hero-900.webp   900w,
+              assets/images/divisions/detail/technology-hero-1600.webp 1600w
+            "
+            sizes="100vw"
+            width="1600"
+            height="640"
+            alt=""
+            fetchpriority="high"
+          />
+        </div>
+        <div class="container f-hero__content">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol class="list-reset" role="list">
+              <li><a href="index.html">Home</a></li>
+              <li><a href="divisions.html">Business Divisions</a></li>
+              <li><span aria-current="page">Technology &amp; Digital Transformation</span></li>
+            </ol>
+          </nav>
+          <p class="eyebrow">Technology &amp; Digital Transformation</p>
+          <h1 class="f-hero__title" id="page-title">
+            <span>Technology &amp; Digital</span><span>Transformation</span>
+          </h1>
+          <p class="f-hero__lead">
+            Websites, applications, enterprise systems and booking platforms, connected through APIs
+            and payment gateways.
+          </p>
+        </div>
+      </section>
+      <section class="d-about" aria-labelledby="about-division-title">
+        <div class="container d-about__grid">
+          <figure class="curved-media" data-reveal>
+            <img
+              src="assets/images/divisions/detail/technology-about-1200.webp"
+              srcset="
+                assets/images/divisions/detail/technology-about-700.webp   700w,
+                assets/images/divisions/detail/technology-about-1200.webp 1200w
+              "
+              sizes="(max-width: 1023px) 100vw, 668px"
+              width="1200"
+              height="583"
+              alt="Laptop with floating cloud, code and analytics icons"
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+          <div class="d-about__body" data-reveal>
+            <h2 class="h2" id="about-division-title">Overview</h2>
+            <p>
+              SOLID CROWN develops websites, applications and business systems, and connects them
+              with the APIs and payment gateways that modern businesses rely on. Our work spans
+              enterprise systems, hotel and travel booking platforms, and warehouse management with
+              dashboards and reports.
+            </p>
+          </div>
+        </div>
+        <img
+          class="d-about__art"
+          src="assets/images/divisions/detail/lineart-buildings.webp"
+          width="640"
+          height="442"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </section>
+      <section class="services" aria-labelledby="services-title">
+        <div class="container">
+          <div data-reveal>
+            <div class="section-head">
+              <p class="eyebrow">Our Services</p>
+              <h2 class="h2" id="services-title">Services</h2>
+            </div>
+          </div>
+          <div class="matrix matrix--single" data-reveal-group>
+            <article class="matrix__col" data-reveal>
+              <ul class="matrix__list list-reset" role="list">
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Website, application and system development</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>ERP, CRM and HR systems</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>B2B and B2C hotel and travel booking platforms</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>API integration and payment gateways</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Warehouse systems, dashboards and reports</span>
+                </li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="section about-band" aria-labelledby="expertise-title">
+        <div class="container">
+          <div data-reveal>
+            <div class="section-head">
+              <p class="eyebrow">Expertise</p>
+              <h2 class="h2" id="expertise-title">Areas of Expertise</h2>
+            </div>
+          </div>
+          <div data-reveal>
+            <ul class="chip-list list-reset" role="list" aria-labelledby="expertise-title">
+              <li>Enterprise systems (ERP, CRM, HR)</li>
+              <li>Travel and hotel booking technology</li>
+              <li>API and payment integration</li>
+              <li>Inventory and warehouse systems</li>
+              <li>Dashboards and reporting</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="experience-title">
+        <div class="container">
+          <div data-reveal>
+            <div class="section-head">
+              <p class="eyebrow">Relevant Experience</p>
+              <h2 class="h2" id="experience-title">Experience in this field</h2>
+            </div>
+          </div>
+          <ul class="exp-grid list-reset" role="list" data-reveal-group>
+            <li class="exp-card g-border" data-reveal>
+              <h3 class="exp-card__title">Travel booking system</h3>
+              <p>Design and development of an online booking system for a travel business.</p>
+            </li>
+            <li class="exp-card g-border" data-reveal>
+              <h3 class="exp-card__title">Cloud kitchen management systems</h3>
+              <p>Systems that support the management of cloud kitchen operations.</p>
+            </li>
+            <li class="exp-card g-border" data-reveal>
+              <h3 class="exp-card__title">HR, inventory and pharmaceutical distribution systems</h3>
+              <p>
+                Human resources, inventory and distribution systems for the pharmaceutical sector.
+              </p>
+            </li>
+          </ul>
+          <p class="note" data-reveal>
+            Client and project names are not listed. They are published only with the owners’
+            approval.
+          </p>
+        </div>
+      </section>
+      <section class="cta-build-wrap" aria-labelledby="cta-build-title">
+        <div class="container">
+          <div class="cta-build" data-reveal>
+            <img
+              class="cta-build__media"
+              src="assets/images/cta/build-together.webp"
+              width="540"
+              height="227"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="cta-build__body">
+              <h2 class="h2" id="cta-build-title">Let’s Build Together</h2>
+              <p>Tell us about your requirements and our team will get back to you.</p>
+              <a class="btn btn--outline" href="contact.html?sector=technology"
+                >Request this service <span class="icon icon--arrow-round" aria-hidden="true"></span
+              ></a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div data-component="site-footer"></div>
+  </body>
+</html>

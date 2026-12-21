@@ -7,7 +7,7 @@ const SITE = "https://solidcrown.online/";
 const CONTACT = {
   tel: "tel:+966547387986",
   wa: "https://wa.me/966547387986",
-  mail: "mailto:Sales@solidcrown.online",
+  mail: "mailto:sales@solidcrown.online",
 };
 const SOCIAL = {
   Facebook: "https://www.facebook.com/share/1FMoND4cck/?mibextid=wwXIfr",
@@ -31,7 +31,7 @@ const internal = new Set();
 /* -------------------------------------------------------------- per page */
 for (const pg of PAGES) {
   section(pg);
-  const isAr = pg.startsWith("ar/");
+  const isAr = !pg.startsWith("en/");
   const is404 = pg === "404.html";
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage();
@@ -100,7 +100,7 @@ for (const pg of PAGES) {
       video: document.querySelectorAll("video, iframe").length,
     };
   });
-  const slug = pg.replace(/^ar\//, "").replace("index.html", "");
+  const slug = pg.replace(/^en\//, "").replace("index.html", "");
   ok(
     m.lang === (isAr ? "ar" : "en") && m.dir === (isAr ? "rtl" : "ltr"),
     `lang/dir ${m.lang}/${m.dir}`,
@@ -108,17 +108,17 @@ for (const pg of PAGES) {
   ok(m.title.includes(isAr ? "سوليد كرون" : "Solid Crown"), "title: " + m.title);
   ok(m.desc.length >= 50 && m.desc.length <= 170, `meta description ${m.desc.length} chars`);
   if (!is404) {
-    const self = SITE + (isAr ? "ar/" : "") + slug;
+    const self = SITE + (isAr ? "" : "en/") + slug;
     ok(m.canonical === self && m.ogUrl === self, "canonical + og:url = " + self);
     ok(
-      m.alt.en === SITE + slug &&
-        m.alt.ar === SITE + "ar/" + slug &&
+      m.alt.ar === SITE + slug &&
+        m.alt.en === SITE + "en/" + slug &&
         m.alt["x-default"] === SITE + slug,
       "hreflang en/ar/x-default reciprocal",
     );
     ok(m.ogImage?.startsWith(SITE), "og:image absolute");
     ok(m.current.length === 1, "nav aria-current: " + m.current);
-    ok(m.sw === (isAr ? "en,ar*" : "en*,ar"), "language switcher EN/AR, current marked: " + m.sw);
+    ok(m.sw === (isAr ? "ar*,en" : "ar,en*"), "language switcher EN/AR, current marked: " + m.sw);
   }
   ok(m.h1 === 1 && m.firstH === 1, "one visible h1, first heading is h1");
   ok(!m.skip, "no skipped heading levels " + (m.skip || ""));
@@ -209,9 +209,9 @@ try {
 {
   const p = await browser.newPage();
   const ALLOWED =
-    /^(Solid|Crown|EN|AR|QR|Google|iOS|Android|Sales@solidcrown\.online\.?|@solidcrown0|wa\.me(\/966547387986)?|966547387986|name@example\.com\.?|solidcrown\.online|[+\d][\d+%]*|©)$/;
+    /^(Solid|Crown|SOLID|CROWN|EN|AR|QR|Google|iOS|Android|sales@solidcrown\.online\.?|www\.solidcrown\.online|@solidcrown0|wa\.me(\/966547387986)?|966547387986|name@example\.com\.?|solidcrown\.online|[+\d][\d+%]*|©|ERP|CRM|HR|API|B2B|B2C|Cycle|Meetings|Standalone|Blue|Bay)$/;
   for (const f of EN) {
-    await p.goto(BASE + "ar/" + f, { waitUntil: "networkidle" });
+    await p.goto(BASE + f, { waitUntil: "networkidle" });
     const left = await p.evaluate((src) => {
       const re = new RegExp(src);
       const out = new Set();
@@ -235,7 +235,7 @@ try {
               out.add("@" + tok);
       return [...out];
     }, ALLOWED.source);
-    ok(left.length === 0, `ar/${f}: ${left.length ? left.join(" ") : "fully Arabic"}`);
+    ok(left.length === 0, `${f}: ${left.length ? left.join(" ") : "fully Arabic"}`);
   }
   await p.close();
 }
@@ -246,35 +246,54 @@ section("language switching & persistence");
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage();
   await p.goto(BASE + "travel-tourism.html", { waitUntil: "networkidle" });
-  await p.click('.lang-switch a[data-lang="ar"]');
-  await p.waitForURL("**/ar/travel-tourism.html");
+  ok(
+    await p.evaluate(() => document.documentElement.lang === "ar" && document.dir === "rtl"),
+    "no saved preference: Arabic is the default language",
+  );
+  await p.click('.lang-switch a[data-lang="en"]');
+  await p.waitForURL("**/en/travel-tourism.html");
   ok(
     await p.evaluate(
       () =>
-        document.documentElement.lang === "ar" &&
-        document.dir === "rtl" &&
-        localStorage.getItem("sc-lang") === "ar",
+        document.documentElement.lang === "en" &&
+        document.dir === "ltr" &&
+        localStorage.getItem("sc-lang") === "en",
     ),
-    "AR switch on a new page keeps the page, sets rtl + sc-lang",
+    "EN switch opens the equivalent page under /en/, sets ltr + sc-lang",
   );
   await p.goto(BASE + "projects.html");
-  await p.waitForURL("**/ar/projects.html");
-  ok(true, "saved Arabic preference redirects English URL");
-  await p.click('.lang-switch a[data-lang="en"]');
+  await p.waitForURL("**/en/projects.html");
+  ok(true, "saved English preference redirects the Arabic URL (once, no loop)");
+  await p.waitForTimeout(400);
+  ok(new URL(p.url()).pathname === "/en/projects.html", "no redirect loop after the switch");
+  await p.click('.lang-switch a[data-lang="ar"]');
   await p.waitForURL((u) => new URL(u).pathname === "/projects.html");
   ok(
     await p.evaluate(
-      () => document.documentElement.lang === "en" && localStorage.getItem("sc-lang") === "en",
+      () => document.documentElement.lang === "ar" && localStorage.getItem("sc-lang") === "ar",
     ),
-    "EN switch back",
+    "AR switch back to the root Arabic page",
   );
+  // Home pages: "/" <-> "/en/"
+  await p.goto(BASE);
+  await p.click('.lang-switch a[data-lang="en"]');
+  await p.waitForURL((u) => new URL(u).pathname === "/en/");
+  await p.click('.lang-switch a[data-lang="ar"]');
+  await p.waitForURL((u) => new URL(u).pathname === "/");
+  ok(true, "home pages switch between / and /en/");
+  // Navigation keeps the selected language
+  await p.evaluate(() => localStorage.setItem("sc-lang", "en"));
+  await p.goto(BASE + "en/");
+  await p.click('.site-nav a[href$="divisions.html"]');
+  await p.waitForURL("**/en/divisions.html");
+  ok(true, "navigating inside English stays under /en/");
   await ctx.close();
   const m = await browser.newPage({ viewport: { width: 375, height: 812 } });
   await m.goto(BASE + "contact.html", { waitUntil: "networkidle" });
-  await m.focus('.lang-switch a[data-lang="ar"]');
+  await m.focus('.lang-switch a[data-lang="en"]');
   await m.keyboard.press("Enter");
-  await m.waitForURL("**/ar/contact.html");
-  ok(true, "mobile: keyboard switch to Arabic");
+  await m.waitForURL("**/en/contact.html");
+  ok(true, "mobile: keyboard switch to English");
   await m.close();
 }
 
@@ -282,7 +301,7 @@ section("language switching & persistence");
 section("mobile navigation (375)");
 {
   const m = await browser.newPage({ viewport: { width: 375, height: 812 } });
-  await m.goto(BASE + "general-services.html", { waitUntil: "networkidle" });
+  await m.goto(BASE + "business-management.html", { waitUntil: "networkidle" });
   await m.keyboard.press("Tab");
   ok(
     await m.evaluate(() => document.activeElement.classList.contains("skip-link")),
@@ -320,16 +339,15 @@ section("mobile navigation (375)");
 }
 
 /* -------------------------------------------------------------- projects */
-section("projects: filters + dialog");
-for (const pre of ["", "ar/"]) {
+section("projects & experience: filters");
+for (const pre of ["", "en/"]) {
+  const L = pre || "ar/";
   const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await p.goto(BASE + pre + "projects.html", { waitUntil: "networkidle" });
   const count = () =>
-    p.evaluate(
-      () => [...document.querySelectorAll(".project-card")].filter((c) => !c.hidden).length,
-    );
-  ok((await count()) === 6, `${pre || "en/"}: 6 projects initially`);
-  const expect = { construction: 2, travel: 2, "general-services": 1, technology: 1, all: 6 };
+    p.evaluate(() => [...document.querySelectorAll(".exp-card")].filter((c) => !c.hidden).length);
+  ok((await count()) === 12, `${L}12 experience cards initially`);
+  const expect = { technology: 3, construction: 3, travel: 5, setup: 1, all: 12 };
   for (const [f, n] of Object.entries(expect)) {
     await p.click(`.filter-btn[data-filter="${f}"]`);
     const st = await p.evaluate(
@@ -347,66 +365,27 @@ for (const pre of ["", "ar/"]) {
         st.pressed === "true" &&
         st.others === 1 &&
         st.status.includes(String(n)),
-      `${pre || "en/"}filter ${f} → ${n} (${st.status})`,
+      `${L}filter ${f} → ${n} (${st.status})`,
     );
   }
   const descs = await p.evaluate(() =>
-    [...document.querySelectorAll(".project-card__body p")].map((x) => x.textContent.trim()),
-  );
-  ok(
-    descs.length === 6 && new Set(descs).size === 6,
-    `${pre || "en/"}6 unique project descriptions`,
-  );
-  const dialogMatches = [];
-  for (let i = 1; i <= 6; i++) {
-    await p.click(`.project-card:nth-child(${i}) [data-project-open]`);
-    dialogMatches.push(
-      await p.evaluate((n) => {
-        const dl = document.getElementById("project-dialog");
-        const card = document.querySelector(`.project-card:nth-child(${n})`);
-        return (
-          dl.querySelector("[data-dialog-desc]").textContent ===
-            card.querySelector(".project-card__body p").textContent.trim() &&
-          dl.querySelector(".project-dialog__img").alt ===
-            card.querySelector(".project-card__img").alt
-        );
-      }, i),
-    );
-    await p.keyboard.press("Escape");
-  }
-  ok(
-    dialogMatches.every(Boolean),
-    `${pre || "en/"}View More shows each card's own description and image`,
-  );
-  await p.click(".project-card:nth-child(2) [data-project-open]");
-  const d = await p.evaluate(() => {
-    const dl = document.getElementById("project-dialog");
-    return {
-      open: dl.open,
-      title: dl.querySelector("h2").textContent,
-      card: document.querySelector(".project-card:nth-child(2) h2").textContent,
-      focusIn: dl.contains(document.activeElement),
-    };
-  });
-  ok(
-    d.open && d.title === d.card && d.focusIn,
-    `${pre || "en/"}View More opens dialog for "${d.title}"`,
-  );
-  await p.keyboard.press("Escape");
-  ok(
-    await p.evaluate(
-      () =>
-        !document.getElementById("project-dialog").open &&
-        document.activeElement.matches(".project-card:nth-child(2) [data-project-open]"),
+    [...document.querySelectorAll(".exp-card")].map((c) =>
+      c.querySelector("p:not(.exp-card__cat)").textContent.trim(),
     ),
-    `${pre || "en/"}Esc closes dialog, focus returns`,
   );
+  ok(new Set(descs).size === descs.length, `${L}every experience card has its own description`);
+  const banned = await p.evaluate(() =>
+    document.body.innerText.match(
+      /Royal Vacation|Royal Software|RateHawk|Hotelbeds|\bTBO\b|SPIMACO|AmrOx|القصيبي|Qusaibi|Riyadh Business Center|Luxury Travel Platform|Premium Hotel/i,
+    ),
+  );
+  ok(!banned, `${L}no unapproved client or partner names on the page ${banned || ""}`);
   await p.close();
 }
 
 /* -------------------------------------------------------------- contact form */
 section("contact form (mailto)");
-const FORM_URL_RE = /^mailto:Sales@solidcrown\.online\?subject=([^&]*)&body=([^&]*)$/;
+const FORM_URL_RE = /^mailto:sales@solidcrown\.online\?subject=([^&]*)&body=([^&]*)$/;
 const setupMailCapture = async (p) => {
   await p.evaluate(() => {
     window.__mailto = [];
@@ -424,14 +403,15 @@ const fillValid = async (p) => {
   await p.fill("#cf-name", "Test User");
   await p.fill("#cf-email", "test@example.com");
   await p.fill("#cf-phone", "");
+  await p.selectOption("#cf-sector", "technology");
   await p.fill("#cf-message", "Hello");
 };
 const invalidIds = (p) =>
   p.evaluate(() => [...document.querySelectorAll('[aria-invalid="true"]')].map((e) => e.id).join());
 
-for (const pre of ["", "ar/"]) {
-  const L = pre || "en/";
-  const isAr = !!pre;
+for (const pre of ["", "en/"]) {
+  const L = pre || "ar/";
+  const isAr = !pre;
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await ctx.grantPermissions(["clipboard-read", "clipboard-write"], {
     origin: BASE.replace(/\/$/, ""),
@@ -442,7 +422,7 @@ for (const pre of ["", "ar/"]) {
 
   // Structure + accessibility wiring
   const a11y = await p.evaluate(() => {
-    const ids = ["cf-name", "cf-email", "cf-phone", "cf-message"];
+    const ids = ["cf-name", "cf-email", "cf-phone", "cf-sector", "cf-message"];
     return {
       described: ids.every((id) => {
         const el = document.getElementById(id);
@@ -450,10 +430,12 @@ for (const pre of ["", "ar/"]) {
           .getElementById(el.getAttribute("aria-describedby"))
           ?.classList.contains("form-error");
       }),
-      labelled: ids.every((id) => document.querySelector(`label[for="${id}"]`)),
-      selectName: document.getElementById("cf-country").getAttribute("aria-label"),
-      country: document.getElementById("cf-country").value,
-      required: ["cf-name", "cf-email", "cf-message"].every(
+      labelled: [...ids, "cf-company", "cf-country", "cf-service"].every((id) =>
+        document.querySelector(`label[for="${id}"]`),
+      ),
+      selectName: document.getElementById("cf-dial").getAttribute("aria-label"),
+      country: document.getElementById("cf-dial").value,
+      required: ["cf-name", "cf-email", "cf-sector", "cf-message"].every(
         (id) => document.getElementById(id).required,
       ),
       recipient: document.getElementById("contact-form").dataset.recipient,
@@ -466,8 +448,8 @@ for (const pre of ["", "ar/"]) {
     `${L}labels, aria-describedby errors, named country select (${a11y.selectName})`,
   );
   ok(
-    a11y.recipient === "Sales@solidcrown.online" && a11y.noAction,
-    `${L}recipient Sales@solidcrown.online, no server action`,
+    a11y.recipient === "sales@solidcrown.online" && a11y.noAction,
+    `${L}recipient sales@solidcrown.online, no server action`,
   );
 
   // Empty submit
@@ -479,12 +461,12 @@ for (const pre of ["", "ar/"]) {
     mail: window.__mailto.length,
   }));
   ok(
-    (await invalidIds(p)) === "cf-name,cf-email,cf-message" &&
-      e1.msgs.length === 3 &&
+    (await invalidIds(p)) === "cf-name,cf-email,cf-sector,cf-message" &&
+      e1.msgs.length === 4 &&
       e1.focus === "cf-name" &&
       e1.status &&
       e1.mail === 0,
-    `${L}empty submit: 3 errors, focus first invalid, no mailto`,
+    `${L}empty submit: 4 errors (name, email, division, message), focus first invalid, no mailto`,
   );
   ok(
     e1.msgs.every((m) => (isAr ? /[؀-ۿ]/.test(m) : /^[\x20-\x7E]+$/.test(m))),
@@ -534,13 +516,13 @@ for (const pre of ["", "ar/"]) {
   ];
   for (const [cc, input, want] of phoneCases) {
     await fillValid(p);
-    await p.selectOption("#cf-country", cc);
+    await p.selectOption("#cf-dial", cc);
     await p.fill("#cf-phone", input);
     const before = await p.evaluate(() => window.__mailto.length);
     await p.click(".form-submit");
     const url = await lastMail(p);
     const d = decodeBody(url);
-    const phoneLine = d?.body.split("\r\n")[2] || "";
+    const phoneLine = d?.body.split("\r\n")[3] || "";
     ok(
       (await p.evaluate(() => window.__mailto.length)) === before + 1 &&
         phoneLine.endsWith(": " + want),
@@ -548,11 +530,47 @@ for (const pre of ["", "ar/"]) {
     );
   }
 
+  // Division → requested service filtering, and ?sector= preselection
+  await p.selectOption("#cf-sector", "travel");
+  const vis = await p.evaluate(() =>
+    [...document.querySelectorAll("#cf-service optgroup")]
+      .filter((g) => !g.disabled)
+      .map((g) => g.dataset.sector),
+  );
+  ok(
+    vis.length === 1 && vis[0] === "travel",
+    `${L}service list shows only the chosen division (${vis})`,
+  );
+  await p.selectOption("#cf-sector", "setup");
+  ok(
+    (await p.evaluate(
+      () => document.querySelectorAll("#cf-service optgroup:not([disabled]) option").length,
+    )) === 8,
+    `${L}business setup lists its 8 service categories`,
+  );
+  await p.selectOption("#cf-sector", "");
+  const pre2 = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await pre2.goto(BASE + pre + "contact.html?sector=food", { waitUntil: "networkidle" });
+  ok(
+    (await pre2.evaluate(() => document.getElementById("cf-sector").value)) === "food",
+    `${L}?sector=food preselects Food Solutions`,
+  );
+  await pre2.close();
+
   // Full message: special characters, Arabic, line breaks, encoding
   const NAME = 'O\'Brien & Sons <Test> "Q"';
   const MSG = "Line one\nسطر عربي & more ?=#%+ 100%\n\nEnd ✓";
-  await p.selectOption("#cf-country", "+966");
+  await p.selectOption("#cf-dial", "+966");
   await p.fill("#cf-name", NAME);
+  await p.fill("#cf-company", "Acme & Co");
+  await p.fill("#cf-country", "Egypt");
+  await p.selectOption("#cf-sector", "travel");
+  await p.selectOption(
+    "#cf-service",
+    await p.evaluate(
+      () => document.querySelector("#cf-service optgroup:not([disabled]) option").value,
+    ),
+  );
   await p.fill("#cf-email", "test.user+tag@example.co.uk");
   await p.fill("#cf-phone", "054 738 7986");
   await p.fill("#cf-message", MSG);
@@ -561,20 +579,43 @@ for (const pre of ["", "ar/"]) {
   const d = decodeBody(url);
   const lines = d ? d.body.split("\r\n") : [];
   const labels = isAr
-    ? ["الاسم الكامل", "البريد الإلكتروني", "رقم الهاتف", "الرسالة"]
-    : ["Full Name", "Email Address", "Phone Number", "Message"];
+    ? [
+        "الاسم الكامل",
+        "البريد الإلكتروني",
+        "رقم الهاتف",
+        "الرسالة",
+        "الشركة",
+        "الدولة",
+        "القطاع المطلوب",
+        "الخدمة المطلوبة",
+      ]
+    : [
+        "Full Name",
+        "Email Address",
+        "Phone Number",
+        "Message",
+        "Company",
+        "Country",
+        "Required business division",
+        "Requested service",
+      ];
   ok(!!d, `${L}mailto URL has exactly recipient + subject + body: ${url.slice(0, 80)}…`);
   ok(
-    d?.subject === "New Contact Inquiry - Solid Crown" &&
-      url.includes("subject=New%20Contact%20Inquiry%20-%20Solid%20Crown&"),
+    d?.subject === "New Contact Inquiry - Solid Crown - travel" &&
+      url.includes("subject=New%20Contact%20Inquiry%20-%20Solid%20Crown%20-%20travel&"),
     `${L}subject exact and percent-encoded`,
   );
   ok(
     lines[0] === `${labels[0]}: ${NAME}` &&
-      lines[1] === `${labels[1]}: test.user+tag@example.co.uk` &&
-      lines[2] === `${labels[2]}: +966 547387986` &&
-      lines[4] === `${labels[3]}:`,
-    `${L}body labels + name/email/phone in page language`,
+      lines[1] === `${labels[4]}: Acme & Co` &&
+      lines[2] === `${labels[1]}: test.user+tag@example.co.uk` &&
+      lines[3] === `${labels[2]}: +966 547387986` &&
+      lines[4] === `${labels[5]}: Egypt` &&
+      lines[5].startsWith(`${labels[6]}: `) &&
+      lines[6].startsWith(`${labels[7]}: `) &&
+      !lines[6].endsWith(": ") &&
+      lines[8] === `${labels[3]}:`,
+    `${L}body labels, company, country, division and service in page language`,
   );
   ok(
     d?.body.includes(MSG.replace(/\n/g, "\r\n")),
@@ -614,8 +655,8 @@ for (const pre of ["", "ar/"]) {
     `${L}tells user to press Send; no false success claim`,
   );
   ok(
-    st.link === "mailto:Sales@solidcrown.online" &&
-      st.linkText === "Sales@solidcrown.online" &&
+    st.link === "mailto:sales@solidcrown.online" &&
+      st.linkText === "sales@solidcrown.online" &&
       st.linkVisible,
     `${L}fallback shows recipient address as a mailto link`,
   );
@@ -635,7 +676,7 @@ for (const pre of ["", "ar/"]) {
     text: document.getElementById("cf-copied").textContent.trim(),
   }));
   ok(
-    clip.includes("Sales@solidcrown.online") &&
+    clip.includes("sales@solidcrown.online") &&
       clip.includes("New Contact Inquiry - Solid Crown") &&
       clip.includes(NAME) &&
       clip.includes("سطر عربي") &&
@@ -686,7 +727,7 @@ for (const pre of ["", "ar/"]) {
   }));
   ok(
     fb.wrap &&
-      fb.value.includes("Sales@solidcrown.online") &&
+      fb.value.includes("sales@solidcrown.online") &&
       fb.value.includes("Hello") &&
       fb.focus === "cf-copy-text" &&
       fb.selected === fb.value.length &&
@@ -714,17 +755,19 @@ for (const pre of ["", "ar/"]) {
   await k.focus("#cf-name");
   await k.keyboard.type("Keyboard User");
   const order = ["cf-name"];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 9; i++) {
     await k.keyboard.press("Tab");
     order.push(
       await k.evaluate(() => document.activeElement.id || document.activeElement.className),
     );
     const id = order.at(-1);
     if (id === "cf-email") await k.keyboard.type("kb@example.com");
+    if (id === "cf-sector") await k.selectOption("#cf-sector", "technology");
     if (id === "cf-message") await k.keyboard.type("Typed with the keyboard");
   }
   ok(
-    order.join(">") === "cf-name>cf-email>cf-country>cf-phone>cf-message>form-submit",
+    order.join(">") ===
+      "cf-name>cf-company>cf-email>cf-dial>cf-phone>cf-country>cf-sector>cf-service>cf-message>form-submit",
     `${L}tab order: ${order.join(" > ")}`,
   );
   const ring = await k.evaluate(
@@ -745,9 +788,13 @@ for (const pre of ["", "ar/"]) {
       const vw = document.documentElement.clientWidth;
       const els = [
         "#cf-name",
+        "#cf-company",
         "#cf-email",
-        "#cf-country",
+        "#cf-dial",
         "#cf-phone",
+        "#cf-country",
+        "#cf-sector",
+        "#cf-service",
         "#cf-message",
         ".form-submit",
       ].map((s) => document.querySelector(s).getBoundingClientRect());
@@ -756,8 +803,8 @@ for (const pre of ["", "ar/"]) {
         inside: els.every((r) => r.left >= 0 && r.right <= vw),
         tall: els.every((r) => r.height >= 44),
         sel:
-          document.querySelector("#cf-country").scrollWidth <=
-          document.querySelector("#cf-country").clientWidth + 40,
+          document.querySelector("#cf-dial").scrollWidth <=
+          document.querySelector("#cf-dial").clientWidth + 40,
       };
     });
     ok(
@@ -823,6 +870,7 @@ const styleProbe = () => {
         ".d-about__grid",
         ".story__grid",
         ".filter-bar",
+        ".exp-stats",
       ].map((s) => [s, cols(s)]),
     ),
     input: {
@@ -834,26 +882,28 @@ const styleProbe = () => {
     bodyBg: getComputedStyle(document.body).backgroundColor,
   };
 };
+const DIVISION_PAGE = { ".matrix": 1, ".d-about__grid": 2 };
 const EXPECT_1440 = {
   "divisions.html": { ".divisions__grid": 3, ".matrix": 3 },
+  "services.html": { ".matrix": 3 },
   "projects.html": { ".project-grid": 3 },
-  "construction-contracting.html": { ".service-compact-grid": "flex", ".d-about__grid": 2 },
-  "travel-tourism.html": { ".service-compact-grid": "flex", ".d-about__grid": 2 },
-  "general-services.html": { ".service-compact-grid": "flex", ".d-about__grid": 2 },
-  "technology-digital-solutions.html": { ".service-compact-grid": "flex", ".d-about__grid": 2 },
-  "business-management.html": { ".service-compact-grid": "flex", ".d-about__grid": 2 },
-  "hospitality.html": { ".service-compact-grid": "flex", ".d-about__grid": 2 },
+  "construction-contracting.html": DIVISION_PAGE,
+  "travel-tourism.html": DIVISION_PAGE,
+  "technology-digital-solutions.html": DIVISION_PAGE,
+  "business-management.html": DIVISION_PAGE,
+  "food-solutions.html": DIVISION_PAGE,
+  "business-setup.html": { ".d-about__grid": 2, ".matrix": 2 },
   "about.html": { ".vm-grid": 2, ".sector-tiles": 6, ".story__grid": 2 },
   "contact.html": { ".contact-v2__panel": 3 },
   "index.html": { ".divisions__grid": 3 },
-  "partners.html": { ".divisions__grid": 3 },
+  "team.html": { ".exp-stats": 3 },
 };
 for (const w of [1440, 375]) {
   const p = await browser.newPage({ viewport: { width: w, height: 900 } });
   for (const pg of PAGES) {
     await p.goto(BASE + pg, { waitUntil: "networkidle" });
     const s = await p.evaluate(styleProbe);
-    const base = pg.replace(/^ar\//, "");
+    const base = pg.replace(/^en\//, "");
     const probs = [];
     if (s.sheets.length !== 5 || s.sheets.some((x) => x.rules < 3))
       probs.push("stylesheets " + JSON.stringify(s.sheets));
@@ -922,7 +972,7 @@ section("client feedback: Careers removed, About hero right, Projects hero frami
     careerLinks === 0,
     `no Careers links or labels on any of ${PAGES.length} pages (${careerLinks})`,
   );
-  for (const pre of ["", "ar/"]) {
+  for (const pre of ["", "en/"]) {
     await p.goto(BASE + pre + "index.html", { waitUntil: "networkidle" });
     const nav = await p.evaluate(() =>
       [...document.querySelectorAll("#site-nav a.site-nav__link")].map((a) =>
@@ -931,25 +981,28 @@ section("client feedback: Careers removed, About hero right, Projects hero frami
     );
     ok(
       nav.join() ===
-        "index.html,about.html,divisions.html,projects.html,partners.html,contact.html",
+        ",about.html,divisions.html,services.html,projects.html,business-setup.html,partners.html,team.html,contact.html",
       `${pre || "en/"}navigation: ${nav.join(", ")}`,
     );
-    const r = await p.goto(BASE + pre + "careers.html");
-    ok(r.status() === 404, `${pre || "en/"}careers.html is not in the site (local ${r.status()})`);
+    const r = await p.request.get(BASE + pre + "careers.html", { maxRedirects: 0 });
+    ok(
+      r.status() === 301 && new URL(r.headers().location, BASE).pathname === "/" + pre,
+      `${pre || "ar/"}careers.html is not in the site: 301 to the home page (${r.status()})`,
+    );
   }
   const sitemap = await (await p.goto(BASE + "sitemap.xml")).text();
   ok(
-    !/career/i.test(sitemap) && (sitemap.match(/<url>/g) || []).length === 24,
-    "sitemap: 24 URLs, no Careers",
+    !/career/i.test(sitemap) && (sitemap.match(/<url>/g) || []).length === 28,
+    "sitemap: 28 URLs (14 pages × 2 languages), no Careers",
   );
   await p.close();
 }
 // About + Divisions heroes: text group at the start edge of the content column
 // (left in English, right in Arabic), same edge as the photo heroes.
-for (const pre of ["", "ar/"]) {
+for (const pre of ["", "en/"]) {
   for (const w of [1920, 1870, 1440, 1024, 768, 375, 320]) {
     const p = await browser.newPage({ viewport: { width: w, height: 900 } });
-    for (const pg of ["about.html", "divisions.html"]) {
+    for (const pg of ["about.html", "divisions.html", "services.html", "team.html"]) {
       await p.goto(BASE + pre + pg, { waitUntil: "networkidle" });
       const a = await p.evaluate(() => {
         const vw = document.documentElement.clientWidth;
@@ -988,7 +1041,7 @@ for (const pre of ["", "ar/"]) {
 
 // Full-width photo heroes (Projects, Partners, Contact), client direction 2026-11-16.
 section("photo heroes: full-width image, text side per language, subject visible");
-for (const pre of ["", "ar/"]) {
+for (const pre of ["", "en/"]) {
   for (const w of [1920, 1870, 1440, 1024, 768, 375, 320]) {
     const p = await browser.newPage({ viewport: { width: w, height: 900 } });
     for (const pg of ["projects.html", "partners.html", "contact.html"]) {
@@ -1076,9 +1129,9 @@ section("static references: images, fonts, CSS, JS and pages exist");
   const ROOT = fileURLToPath(new URL("..", import.meta.url));
   const html = [
     ...readdirSync(ROOT).filter((f) => f.endsWith(".html")),
-    ...readdirSync(join(ROOT, "ar"))
+    ...readdirSync(join(ROOT, "en"))
       .filter((f) => f.endsWith(".html"))
-      .map((f) => "ar/" + f),
+      .map((f) => "en/" + f),
   ];
   const listDir = (d) =>
     readdirSync(join(ROOT, d))
@@ -1129,46 +1182,46 @@ section("static references: images, fonts, CSS, JS and pages exist");
 
 /* -------------------------------------------------------------- six divisions (PDF v2) */
 // The official profile lists six sectors in this order; every listing must match it.
-section("six divisions: listings, links and detail pages (Profile AR/EN v2)");
+section("six divisions: listings, links and detail pages (company brief)");
 {
   const SLUGS = [
-    "travel-tourism",
     "technology-digital-solutions",
     "construction-contracting",
+    "travel-tourism",
+    "business-setup",
+    "food-solutions",
     "business-management",
-    "hospitality",
-    "general-services",
   ];
-  const NAMES = {
+  const CARD = {
     en: [
-      "Travel & Tourism",
-      "Technology",
-      "General Contracting",
-      "Business Management",
-      "Hospitality",
-      "General Services",
+      "Technology & Digital Transformation",
+      "Construction & Real Estate",
+      "Travel, Tourism & Events",
+      "Business Setup & Corporate Services",
+      "Food Solutions",
+      "Business & Operational Management",
     ],
     ar: [
-      "السياحة والسفر",
-      "التقنية والحلول الرقمية",
-      "المقاولات العامة",
-      "إدارة الأعمال",
-      "الضيافة",
-      "الخدمات العامة",
+      "التكنولوجيا والتحول الرقمي",
+      "المقاولات والعقارات",
+      "السياحة والسفر والفعاليات",
+      "تأسيس الشركات والخدمات المؤسسية",
+      "الحلول الغذائية",
+      "حلول الأعمال والإدارة التشغيلية",
     ],
   };
-  const SERVICES = {
-    "travel-tourism": 8,
-    "technology-digital-solutions": 3,
-    "construction-contracting": 2,
-    "business-management": 3,
-    hospitality: 2,
-    "general-services": 2,
+  const FULL = {
+    en: [...CARD.en.slice(0, 2), "Travel, Tourism & Event Management", ...CARD.en.slice(3)],
+    ar: [...CARD.ar.slice(0, 2), "السياحة والسفر وإدارة الفعاليات", ...CARD.ar.slice(3)],
   };
+  // Supplied service bullets per division (business setup: 8 categories).
+  const SERVICES = [5, 4, 6, 8, 4, 5];
+  const EXPERIENCE = [3, 3, 5, 0, 1, 1];
+  const SECTOR = ["technology", "construction", "travel", "setup", "food", "operations"];
   const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  for (const pre of ["", "ar/"]) {
-    const L = pre ? "ar" : "en";
-    for (const pg of ["index.html", "divisions.html", "partners.html"]) {
+  for (const pre of ["", "en/"]) {
+    const L = pre ? "en" : "ar";
+    for (const pg of ["index.html", "divisions.html"]) {
       await p.goto(BASE + pre + pg, { waitUntil: "networkidle" });
       const c = await p.evaluate(() =>
         [...document.querySelectorAll(".division-card")].map((a) => ({
@@ -1178,12 +1231,22 @@ section("six divisions: listings, links and detail pages (Profile AR/EN v2)");
       );
       ok(
         c.map((x) => x.href).join() === SLUGS.join() &&
-          c.map((x) => x.name).join("|") === NAMES[L].join("|"),
-        `${L}/${pg}: 6 division cards in PDF order (${c.map((x) => x.name).join(", ")})`,
+          c.map((x) => x.name).join("|") === CARD[L].join("|"),
+        `${L}/${pg}: 6 division cards in brief order (${c.map((x) => x.name).join(", ")})`,
       );
     }
     await p.goto(BASE + pre + "divisions.html", { waitUntil: "networkidle" });
     const m = await p.evaluate(() =>
+      [...document.querySelectorAll(".matrix__col")].map((col) =>
+        col
+          .querySelector(".matrix__head a")
+          .getAttribute("href")
+          .replace(/\.html$/, ""),
+      ),
+    );
+    ok(m.join() === SLUGS.join(), `${L}/divisions.html: overview lists all 6 divisions with links`);
+    await p.goto(BASE + pre + "services.html", { waitUntil: "networkidle" });
+    const sv = await p.evaluate(() =>
       [...document.querySelectorAll(".matrix__col")].map((col) => ({
         href: col
           .querySelector(".matrix__head a")
@@ -1193,8 +1256,8 @@ section("six divisions: listings, links and detail pages (Profile AR/EN v2)");
       })),
     );
     ok(
-      m.map((x) => x.href).join() === SLUGS.join() && m.every((x) => x.items === SERVICES[x.href]),
-      `${L}/divisions.html: services matrix lists the PDF services for all 6 sectors`,
+      sv.map((x) => x.href).join() === SLUGS.join() && sv.every((x, i) => x.items === SERVICES[i]),
+      `${L}/services.html: every supplied service listed (${sv.map((x) => x.items).join("/")})`,
     );
     await p.goto(BASE + pre + "about.html", { waitUntil: "networkidle" });
     const tiles = await p.evaluate(() =>
@@ -1202,71 +1265,77 @@ section("six divisions: listings, links and detail pages (Profile AR/EN v2)");
         a.getAttribute("href").replace(/\.html$/, ""),
       ),
     );
-    const why = await p.evaluate(() => document.querySelectorAll(".why .feature-card").length);
-    ok(
-      tiles.join() === SLUGS.join() && why === 4,
-      `${L}/about.html: 6 sector tiles link to their pages; Why Solid Crown has 4 points`,
-    );
+    ok(tiles.join() === SLUGS.join(), `${L}/about.html: 6 sector tiles link to their pages`);
     for (const [i, slug] of SLUGS.entries()) {
       await p.goto(BASE + pre + slug + ".html", { waitUntil: "networkidle" });
       const d = await p.evaluate(() => ({
-        crumbs: [...document.querySelectorAll(".breadcrumb li")].length,
+        crumbs: document.querySelectorAll(".breadcrumb li").length,
         current: document.querySelector(".breadcrumb [aria-current=page]")?.textContent.trim(),
-        eyebrow: document.querySelector(".f-hero .eyebrow")?.textContent.trim(),
         h1: document.querySelectorAll("h1").length,
-        services: document.querySelectorAll(
-          'section[aria-labelledby="services-title"] .service-compact',
-        ).length,
-        features: document.querySelectorAll(
-          'section[aria-labelledby="features-title"] .service-compact',
-        ).length,
-        callout: !!document.querySelector(".d-about .callout strong"),
         navActive: document.querySelector(".site-nav [aria-current=page]")?.getAttribute("href"),
-        cta: !!document.querySelector(".cta-build a[href$='contact.html']"),
+        cta: document
+          .querySelector(".cta-build a[href*='contact.html?sector=']")
+          ?.getAttribute("href"),
+        services: document.querySelectorAll('[aria-labelledby="services-title"] .matrix__list li')
+          .length,
+        chips: document.querySelectorAll(".chip-list li").length,
+        exp: document.querySelectorAll(".exp-card").length,
+        note: !!document.querySelector(".note"),
+        setupCards: document.querySelectorAll(".setup-card").length,
+        setupBullets: document.querySelectorAll(".setup-card .matrix__list li").length,
+        why: document.querySelectorAll('[aria-labelledby="setup-why-title"] .matrix__list li')
+          .length,
+        hundred: /100\+/.test(document.querySelector(".exp-highlight")?.textContent || ""),
       }));
-      ok(
+      const common =
         d.crumbs === 3 &&
-          d.current === NAMES[L][i] &&
-          d.eyebrow === NAMES[L][i] &&
-          d.h1 === 1 &&
-          d.services === SERVICES[slug] &&
-          d.features === (slug === "travel-tourism" ? 4 : 0) &&
-          d.callout &&
-          /divisions\.html$/.test(d.navActive || "") &&
-          d.cta,
-        `${L}/${slug}: breadcrumb, title, ${d.services} PDF services${d.features ? ", 4 key features" : ""}, "In simple terms", CTA`,
+        d.current === FULL[L][i] &&
+        d.h1 === 1 &&
+        /divisions|setup/.test(d.navActive || "") &&
+        d.cta === `contact.html?sector=${SECTOR[i]}`;
+      const specific =
+        slug === "business-setup"
+          ? d.setupCards === 8 && d.setupBullets === 40 && d.why === 5 && d.hundred && d.note
+          : d.services === SERVICES[i] && d.chips >= 5 && d.exp === EXPERIENCE[i] && d.note;
+      ok(
+        common && specific,
+        `${L}/${slug}: breadcrumb, 1 h1, CTA to the contact form, ${slug === "business-setup" ? "8 categories / 40 bullets / 5 reasons / 100+ clients / disclaimer" : `${d.services} services, ${d.chips} expertise areas, ${d.exp} experience cards`}`,
       );
     }
   }
-  // No outdated "four" language anywhere (visible text or metadata).
-  let stale = [];
+  // No fabricated statistics, unapproved names or outdated wording anywhere.
+  let bad = [];
   for (const pg of PAGES) {
     await p.goto(BASE + pg, { waitUntil: "networkidle" });
     const hit = await p.evaluate(() => {
       const meta = [...document.querySelectorAll("meta[content], title")]
         .map((m) => m.content || m.textContent)
         .join(" ");
-      return (document.body.innerText + " " + meta).match(
-        /\bfour (divisions|sectors|business)|\b4 (divisions|sectors)|أربعة (قطاعات|أقسام)|أقسامها الأربعة|الأربعة|سوليد كراون/gi,
+      const tpl = [...document.querySelectorAll("template")]
+        .map((t) => t.content.textContent)
+        .join(" ");
+      return (document.body.innerText + " " + meta + " " + tpl).match(
+        /\b15\+|100%|Completed Projects|Client Satisfaction|Royal Vacation|Royal Software|RateHawk|Hotelbeds|\bTBO\b|SPIMACO|AmrOx|القصيبي|Riyadh Business Center|Luxury Travel Platform|Premium Hotel|Hospitality|General Services|الضيافة|الخدمات العامة|سوليد كراون|مشروعات منفذة بالكامل/gi,
       );
     });
-    if (hit) stale.push(`${pg}: ${[...new Set(hit)].join(", ")}`);
+    if (hit) bad.push(`${pg}: ${[...new Set(hit)].join(", ")}`);
   }
   ok(
-    stale.length === 0,
-    `no outdated four-division wording or old Arabic brand spelling (${stale.join(" | ") || "none"})`,
+    bad.length === 0,
+    `no invented statistics, unapproved client names or retired wording (${bad.join(" | ") || "none"})`,
   );
   await p.close();
 }
 
-/* -------------------------------------------------------------- Arabic links stay Arabic */
-section("Arabic pages: internal page links stay in Arabic");
+/* -------------------------------------------------------------- language folders */
+section("language folders: page links stay in the current language");
 {
   const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  for (const f of EN) {
-    await p.goto(BASE + "ar/" + f, { waitUntil: "networkidle" });
+  for (const pg of PAGES.filter((x) => x !== "404.html")) {
+    const en = pg.startsWith("en/");
+    await p.goto(BASE + pg, { waitUntil: "networkidle" });
     const leaks = await p.evaluate(
-      (base) =>
+      ([base, en]) =>
         [...document.querySelectorAll("a[href]")]
           .filter(
             (a) =>
@@ -1275,14 +1344,153 @@ section("Arabic pages: internal page links stay in Arabic");
               /\.html|\/$/.test(new URL(a.href).pathname),
           )
           .map((a) => new URL(a.href).pathname)
-          .filter((path) => !path.startsWith("/ar/")),
-      BASE,
+          .filter((path) => (en ? !path.startsWith("/en/") : path.startsWith("/en/"))),
+      [BASE, en],
     );
     ok(
       leaks.length === 0,
-      `ar/${f}: ${leaks.length ? "links to English pages: " + [...new Set(leaks)].join(", ") : "all page links stay in /ar/"}`,
+      `${pg}: ${leaks.length ? "links to the other language: " + [...new Set(leaks)].join(", ") : en ? "all page links stay in /en/" : "all page links stay in Arabic (root)"}`,
     );
   }
+  await p.close();
+}
+
+/* -------------------------------------------------------------- redirects */
+// The local server applies the same 301 rules as production (.htaccess), so this checks the
+// rule set itself: legacy /ar/ URLs map to the root in ONE hop, to a page that exists, no loops.
+section("redirects: legacy /ar/ URLs, retired pages, no chains or loops");
+{
+  const ctx = await browser.newContext();
+  const get = (path) => ctx.request.get(BASE + path.replace(/^\//, ""), { maxRedirects: 0 });
+  const target = async (path) => {
+    const r = await get(path);
+    return r.status() === 301 ? new URL(r.headers().location, BASE).pathname : null;
+  };
+  const cases = [
+    ["ar/", "/"],
+    ["ar", "/"],
+    ["ar/index.html", "/"],
+    ["en", "/en/"],
+    ["hospitality.html", "/divisions.html"],
+    ["general-services.html", "/divisions.html"],
+    ["ar/hospitality.html", "/divisions.html"],
+    ["ar/general-services.html", "/divisions.html"],
+    ["en/hospitality.html", "/en/divisions.html"],
+    ["en/general-services.html", "/en/divisions.html"],
+    ["ar/careers.html", "/"],
+    ["careers.html", "/"],
+    ["en/careers.html", "/en/"],
+    ...EN.filter((f) => f !== "index.html").map((f) => ["ar/" + f, "/" + f]),
+  ];
+  for (const [from, to] of cases) {
+    const got = await target(from);
+    const final = got ? (await get(got)).status() : null;
+    ok(got === to && final === 200, `/${from} → 301 ${to}, then 200 (no chain)`);
+  }
+  for (const live of ["", "about.html", "en/", "en/about.html", "404.html"]) {
+    const r = await get(live);
+    ok(r.status() !== 301 && r.status() !== 302, `/${live} does not redirect (no loop)`);
+  }
+  const unknown = await get("ar/nope.html");
+  ok(
+    unknown.status() === 301 && (await get("nope.html")).status() === 404,
+    "/ar/nope.html → /nope.html → 404 page (single redirect)",
+  );
+  await ctx.close();
+}
+
+/* -------------------------------------------------------------- SEO */
+section("SEO: canonical, hreflang, sitemap, robots, structured data");
+{
+  const { readFileSync } = await import("node:fs");
+  const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const sm = await (await p.goto(BASE + "sitemap.xml")).text();
+  const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  ok(
+    new Set(locs).size === locs.length && locs.length === 28,
+    `sitemap: ${locs.length} unique URLs`,
+  );
+  let bad = [];
+  for (const loc of locs) {
+    const path = loc.replace(SITE, "");
+    const r = await p.request.get(BASE + path, { maxRedirects: 0 });
+    if (r.status() !== 200) bad.push(`${path} → ${r.status()}`);
+  }
+  ok(bad.length === 0, `every sitemap URL answers 200 (${bad.join(", ") || "all"})`);
+  const robots = await (await p.goto(BASE + "robots.txt")).text();
+  ok(
+    /Allow: \//.test(robots) &&
+      robots.includes(SITE + "sitemap.xml") &&
+      !/Disallow: \/\s*$/m.test(robots),
+    "robots.txt allows crawling and lists the sitemap",
+  );
+  const titles = { ar: new Map(), en: new Map() };
+  const canon = new Set();
+  const problems = [];
+  for (const pg of PAGES.filter((x) => x !== "404.html")) {
+    await p.goto(BASE + pg, { waitUntil: "domcontentloaded" });
+    const d = await p.evaluate(() => ({
+      lang: document.documentElement.lang,
+      title: document.title,
+      canonical: document.querySelector("link[rel=canonical]").href,
+      robots: document.querySelector("meta[name=robots]")?.content || "",
+      ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map(
+        (s) => s.textContent,
+      ),
+      ogLocale: document.querySelector('meta[property="og:locale"]').content,
+      ogAlt: document.querySelector('meta[property="og:locale:alternate"]').content,
+    }));
+    if (titles[d.lang].has(d.title)) problems.push(`${pg}: duplicate title`);
+    titles[d.lang].set(d.title, pg);
+    if (canon.has(d.canonical)) problems.push(`${pg}: duplicate canonical`);
+    canon.add(d.canonical);
+    if (/noindex/.test(d.robots)) problems.push(`${pg}: noindex`);
+    if (
+      d.ogLocale !== (d.lang === "ar" ? "ar_SA" : "en_US") ||
+      d.ogAlt !== (d.lang === "ar" ? "en_US" : "ar_SA")
+    )
+      problems.push(`${pg}: og:locale`);
+    for (const raw of d.ld) {
+      try {
+        const j = JSON.parse(raw);
+        if (JSON.stringify(j).includes("{{"))
+          problems.push(`${pg}: unresolved JSON-LD placeholder`);
+        if (
+          j["@type"] === "BreadcrumbList" &&
+          !j.itemListElement.every(
+            (i) => i.item.startsWith(SITE + (d.lang === "en" ? "en/" : "")) || i.item === SITE,
+          )
+        )
+          problems.push(`${pg}: breadcrumb URLs not in ${d.lang}`);
+        if (j["@type"] === "Organization" && (d.lang === "ar") !== /[؀-ۿ]/.test(j.description))
+          problems.push(`${pg}: JSON-LD description language`);
+        if (
+          j["@type"] === "Organization" &&
+          (j.email !== "sales@solidcrown.online" || j.telephone !== "+966547387986")
+        )
+          problems.push(`${pg}: JSON-LD contact details`);
+      } catch (e) {
+        problems.push(`${pg}: invalid JSON-LD (${e.message})`);
+      }
+    }
+  }
+  ok(
+    problems.length === 0,
+    `28 pages: unique titles + canonicals, indexable, og:locale, valid JSON-LD (${problems.join(" | ") || "ok"})`,
+  );
+  await p.goto(BASE + "404.html");
+  ok(
+    await p.evaluate(() =>
+      /noindex/.test(document.querySelector("meta[name=robots]")?.content || ""),
+    ),
+    "404 is noindex",
+  );
+  ok(
+    readFileSync(new URL("../.htaccess", import.meta.url), "utf8").includes(
+      "ErrorDocument 404 /404.html",
+    ),
+    ".htaccess keeps the 404 page",
+  );
   await p.close();
 }
 
@@ -1297,10 +1505,27 @@ for (const w of WIDTHS) {
       const ovf = document.documentElement.scrollWidth - vw;
       const rtl = document.dir === "rtl";
       const brand = document.querySelector(".site-header .brand").getBoundingClientRect();
-      return { ovf, rtl, brandOk: rtl ? brand.right > vw * 0.6 : brand.left < vw * 0.4 };
+      const nav = document.querySelector("#site-nav");
+      const links = [...nav.querySelectorAll(".site-nav__link")].map((a) =>
+        a.getBoundingClientRect(),
+      );
+      const bar = document.querySelector(".site-header__inner").getBoundingClientRect();
+      const inline = getComputedStyle(nav).position !== "fixed";
+      const wraps = inline && links.some((l) => l.height > 40);
+      const outside = inline && links.some((l) => l.right > bar.right + 1 || l.left < bar.left - 1);
+      return {
+        ovf,
+        rtl,
+        brandOk: rtl ? brand.right > vw * 0.6 : brand.left < vw * 0.4,
+        wraps,
+        outside,
+      };
     });
-    if (r.ovf > 0 || !r.brandOk)
-      ok(false, `${pg} @${w}: overflow ${r.ovf}px, brand side ok ${r.brandOk}`);
+    if (r.ovf > 0 || !r.brandOk || r.wraps || r.outside)
+      ok(
+        false,
+        `${pg} @${w}: overflow ${r.ovf}px, brand side ok ${r.brandOk}, nav wraps ${r.wraps}, nav outside bar ${r.outside}`,
+      );
   }
   ok(true, `width ${w}: all ${PAGES.length} pages checked (failures listed above)`);
   await p.close();
@@ -1329,27 +1554,25 @@ section("reduced motion");
 section("404 language");
 {
   const p = await browser.newPage();
-  const r = await p.goto(BASE + "ar/nope.html");
-  ok(r.status() === 404, "missing URL → 404");
-  await p.goto(BASE + "404.html");
-  ok(
-    await p.evaluate(
-      () =>
-        document.querySelector('[data-l="en"] h1').getClientRects().length === 1 &&
-        !document.querySelector('[data-l="ar"] h1').getClientRects().length,
-    ),
-    "404 default English only",
-  );
+  const shows = (lang) =>
+    p.evaluate(
+      (l) =>
+        document.documentElement.lang === l &&
+        document.querySelector(`[data-l="${l}"] h1`).getClientRects().length === 1 &&
+        !document.querySelector(`[data-l="${l === "ar" ? "en" : "ar"}"] h1`).getClientRects()
+          .length,
+      lang,
+    );
+  const r = await p.goto(BASE + "nope.html");
+  ok(r.status() === 404 && (await shows("ar")), "missing URL → 404, Arabic by default");
+  const r2 = await p.goto(BASE + "en/nope.html");
+  ok(r2.status() === 404 && (await shows("en")), "missing URL under /en/ → 404 in English");
+  await p.evaluate(() => localStorage.setItem("sc-lang", "en"));
+  await p.goto(BASE + "nope.html");
+  ok(await shows("en"), "404 English with sc-lang=en");
   await p.evaluate(() => localStorage.setItem("sc-lang", "ar"));
   await p.goto(BASE + "404.html");
-  ok(
-    await p.evaluate(
-      () =>
-        document.documentElement.lang === "ar" &&
-        document.querySelector('[data-l="ar"] h1').getClientRects().length === 1,
-    ),
-    "404 Arabic with sc-lang=ar",
-  );
+  ok(await shows("ar"), "404 Arabic with sc-lang=ar");
   await p.close();
 }
 

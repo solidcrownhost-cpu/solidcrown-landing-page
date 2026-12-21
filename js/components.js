@@ -6,7 +6,7 @@
      <div data-component="site-header"></div>
      <div data-component="site-footer"></div>
    Edit navigation or contact details HERE only.
-   Bilingual: English pages live at the site root, Arabic pages in /ar/.
+   Bilingual: Arabic (primary) pages live at the site root, English pages in /en/.
    The language comes from <html lang>; <body data-root> is the relative
    path from the page to the site root ("" or "../").
    Loaded with `defer` before js/main.js.
@@ -19,12 +19,12 @@
     name: "Solid Crown",
     url: "https://solidcrown.online",
     tagline:
-      "A Saudi Arabia-based multi-sector company offering business operations, management and development services.",
-    phoneDisplay: "0547387986",
+      "Integrated business solutions across technology, construction, travel, company formation, food and operational management.",
+    phoneDisplay: "+966 54 738 7986",
     phoneHref: "tel:+966547387986",
     whatsapp: "https://wa.me/966547387986",
-    email: "Sales@solidcrown.online",
-    emailHref: "mailto:Sales@solidcrown.online",
+    email: "sales@solidcrown.online",
+    emailHref: "mailto:sales@solidcrown.online",
     instagram: "https://www.instagram.com/solidcrown0",
     instagramHandle: "@solidcrown0",
     city: "Riyadh, Kingdom of Saudi Arabia",
@@ -55,14 +55,17 @@
   ];
 
   /** Footer "Quick Links" column — the four links shown in Figma. */
-  const FOOTER_LINKS = ["home", "about", "divisions", "projects"];
+  const FOOTER_LINKS = ["home", "about", "divisions", "services", "setup"];
 
   const NAV = [
     { id: "home", href: "index.html" },
     { id: "about", href: "about.html" },
     { id: "divisions", href: "divisions.html" },
+    { id: "services", href: "services.html" },
     { id: "projects", href: "projects.html" },
+    { id: "setup", href: "business-setup.html" },
     { id: "partners", href: "partners.html" },
+    { id: "team", href: "team.html" },
     { id: "contact", href: "contact.html" },
   ];
 
@@ -72,10 +75,13 @@
       nav: {
         home: "Home",
         about: "About Us",
-        divisions: "Our Divisions",
+        divisions: "Divisions",
+        services: "Services",
         projects: "Projects",
-        partners: "Partners",
-        contact: "Contact",
+        setup: "Business Setup",
+        partners: "Clients & Partners",
+        team: "Our Team",
+        contact: "Contact Us",
       },
       mainNav: "Main",
       moreNav: "More pages",
@@ -104,10 +110,13 @@
       nav: {
         home: "الرئيسية",
         about: "من نحن",
-        divisions: "أقسامنا",
-        projects: "المشاريع",
-        partners: "الشركاء",
-        contact: "اتصل بنا",
+        divisions: "قطاعات الأعمال",
+        services: "الخدمات",
+        projects: "المشروعات",
+        setup: "تأسيس الشركات",
+        partners: "العملاء والشركاء",
+        team: "فريق العمل",
+        contact: "تواصل معنا",
       },
       mainNav: "القائمة الرئيسية",
       moreNav: "صفحات أخرى",
@@ -115,7 +124,7 @@
       quickLinks: "روابط سريعة",
       followUs: "تابعنا",
       tagline:
-        "شركة متعددة القطاعات مقرها المملكة العربية السعودية، تقدّم خدمات التشغيل والإدارة والتطوير.",
+        "حلول أعمال متكاملة في التكنولوجيا والمقاولات والسياحة وتأسيس الشركات والحلول الغذائية والإدارة التشغيلية.",
       city: "الرياض، المملكة العربية السعودية",
       whatsapp: "واتساب",
       newTab: " (يفتح في علامة تبويب جديدة)",
@@ -138,8 +147,11 @@
   const LANG = document.documentElement.lang === "ar" ? "ar" : "en";
   const T = STRINGS[LANG];
   const ROOT = document.body.dataset.root || "";
-  const langBase = (lang) => ROOT + (lang === "ar" ? "ar/" : "");
-  const page = (href) => langBase(LANG) + href;
+  // Arabic (primary) is served from the site root, English from /en/.
+  const langBase = (lang) => ROOT + (lang === "en" ? "en/" : "");
+  // The home page is linked as its directory URL ("./" or "../en/"), which is also its canonical URL.
+  const page = (href) => langBase(LANG) + (href === "index.html" ? "" : href) || "./";
+  const pageIn = (lang, href) => langBase(lang) + (href === "index.html" ? "" : href) || "./";
   const asset = (path) => ROOT + path;
   document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
 
@@ -151,15 +163,15 @@
       ? fileName
       : "index.html";
   const LANGS = [
-    { code: "en", label: "EN", name: "English" },
     { code: "ar", label: "AR", name: "العربية" },
+    { code: "en", label: "EN", name: "English" },
   ];
   const langSwitch = `
     <div class="lang-switch" role="group" aria-label="${T.language}">
       <span class="icon icon--globe lang-switch__icon" aria-hidden="true"></span>
       ${LANGS.map(
         (l, i) =>
-          `${i ? '<span class="lang-switch__sep" aria-hidden="true">/</span>' : ""}<a class="lang-switch__link" href="${langBase(l.code) + switchFile}" hreflang="${l.code}" lang="${l.code}" data-lang="${l.code}"${l.code === LANG ? ' aria-current="true"' : ""}>${l.label}<span class="visually-hidden"> – ${l.name}</span></a>`,
+          `${i ? '<span class="lang-switch__sep" aria-hidden="true">/</span>' : ""}<a class="lang-switch__link" href="${pageIn(l.code, switchFile)}" hreflang="${l.code}" lang="${l.code}" data-lang="${l.code}"${l.code === LANG ? ' aria-current="true"' : ""}>${l.label}<span class="visually-hidden"> – ${l.name}</span></a>`,
       ).join("")}
     </div>`;
 
@@ -171,7 +183,7 @@
 
   // Logo: width descriptors so the browser picks 128px or 256px by rendered size
   // (header 71px desktop / 56px tablet & mobile; footer 104px).
-  const brand = ({ lazy = false, sizes = "(max-width: 1099px) 56px, 71px" } = {}) => `
+  const brand = ({ lazy = false, sizes = "(max-width: 1439px) 56px, 71px" } = {}) => `
     <a class="brand" href="${page("index.html")}" aria-label="${T.brandHome}">
       <img class="brand__mark" src="${asset("assets/images/brand/logo-mark-128.webp")}" srcset="${asset("assets/images/brand/logo-mark-128.webp")} 128w, ${asset("assets/images/brand/logo-mark-256.webp")} 256w" sizes="${sizes}" width="128" height="114" alt="" decoding="async"${lazy ? ' loading="lazy"' : ""}>
       <span class="brand__name"><span>Solid </span>Crown</span>

@@ -1,8 +1,8 @@
 // Cache-busting: append ?v=<content hash> to every local CSS/JS URL in the English
-// HTML pages (Arabic pages inherit the stamps when tools/build-i18n.mjs runs next).
+// HTML sources (generated pages inherit the stamps when tools/build-i18n.mjs runs next).
 // CSS/JS are cached for 7 days by .htaccess, so each release must change these URLs.
 //   node tools/stamp-assets.mjs           rewrite stamps
-//   node tools/stamp-assets.mjs --check   fail if any stamp is missing or stale (also checks ar/)
+//   node tools/stamp-assets.mjs --check   fail if any stamp is missing or stale (also checks the generated pages)
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -24,13 +24,16 @@ const hashOf = (rel) => {
 };
 const REF = /\b(href|src)="((?:\.\.\/)?)((?:css|js)\/[\w.-]+\.(?:css|js))(?:\?v=([\w-]+))?"/g;
 
+// Sources are stamped; generated pages (root = Arabic, en/ = English) are only checked
+// (they inherit the stamps when tools/build-i18n.mjs runs next). 404.html is hand-written.
+const listHtml = (dir) =>
+  readdirSync(join(ROOT, dir))
+    .filter((f) => f.endsWith(".html"))
+    .map((f) => (dir ? dir + "/" + f : f));
 const pages = [
-  ...readdirSync(ROOT).filter((f) => f.endsWith(".html")),
-  ...(check
-    ? readdirSync(join(ROOT, "ar"))
-        .filter((f) => f.endsWith(".html"))
-        .map((f) => "ar/" + f)
-    : []),
+  ...listHtml("src/pages"),
+  "404.html",
+  ...(check ? [...listHtml(""), ...listHtml("en")].filter((f) => f !== "404.html") : []),
 ];
 const problems = [];
 let changed = 0;

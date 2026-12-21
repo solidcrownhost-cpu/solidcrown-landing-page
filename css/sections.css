@@ -2228,3 +2228,261 @@ a.sector-tile:focus-visible {
     aspect-ratio: 6 / 5;
   }
 }
+
+/* ==========================================================================
+   Website V2 content blocks (division pages, business setup, experience, team)
+   Built from the existing tokens; no new colours or fonts.
+   ========================================================================== */
+
+/* One-column / two-column variants of the service matrix */
+.matrix--single {
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: 880px;
+}
+
+.matrix--wide {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.matrix__text {
+  color: var(--color-text-muted);
+  line-height: 1.55;
+}
+
+.matrix__more {
+  justify-self: start;
+}
+
+.setup-card__num {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  margin-inline-end: var(--space-2);
+  border: 1px solid var(--color-gold);
+  border-radius: 50%;
+  color: var(--color-gold);
+  font-size: 18px;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.setup-card .matrix__head h3 {
+  font-size: 22px;
+}
+
+/* Areas of expertise */
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--section-head-gap);
+}
+
+.chip-list li {
+  padding: 10px 18px;
+  border: 1px solid var(--color-gold);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+}
+
+/* Experience cards (anonymised: no client names) */
+.exp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--grid-gap-features);
+  margin-block-start: var(--section-head-gap);
+}
+
+.exp-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-strong);
+}
+
+.exp-card[hidden] {
+  display: none;
+}
+
+.exp-card__title {
+  font-size: 22px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+}
+
+.exp-card p {
+  color: var(--color-text-muted);
+  line-height: 1.55;
+}
+
+.exp-card .link {
+  justify-self: start;
+  margin-block-start: var(--space-1);
+}
+
+.exp-card__cat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-gold) !important;
+  font-size: var(--fs-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+.exp-intro {
+  max-inline-size: 60rem;
+  margin-block-end: var(--space-4);
+}
+
+.exp-highlight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  margin-block-start: var(--section-head-gap);
+  padding: var(--space-5);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-strong);
+}
+
+.exp-highlight__value {
+  color: var(--color-gold);
+  font-size: clamp(48px, 8vw, 88px);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+}
+
+.exp-highlight__label {
+  color: var(--color-text);
+  font-size: 22px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.exp-highlight p {
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.exp-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--grid-gap-features);
+  margin-block-start: var(--section-head-gap);
+}
+
+.exp-stat {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-strong);
+}
+
+.exp-stat__value {
+  color: var(--color-gold);
+  font-size: 56px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+}
+
+.exp-stat__label {
+  color: var(--color-text-muted);
+  line-height: 1.55;
+}
+
+/* Notes (approval and regulatory notices) */
+.note {
+  max-inline-size: 60rem;
+  margin-block-start: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 3px solid var(--color-gold);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.note strong {
+  color: var(--color-text);
+}
+
+.section-link {
+  margin-block-start: var(--space-5);
+}
+
+/* Food Solutions has no photograph yet: line art stands in for it */
+.curved-media--art {
+  display: grid;
+  place-items: center;
+  background: var(--color-bg-hero);
+}
+
+.curved-media--art img {
+  inline-size: 62%;
+  block-size: auto;
+  object-fit: contain;
+}
+
+.division-card__img--art {
+  object-fit: contain;
+  padding: 18%;
+  background: var(--color-bg-hero);
+}
+
+/* Select fields share the text-field look */
+select.form-control {
+  appearance: none;
+  padding-inline-end: 44px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-gold) 50%),
+    linear-gradient(135deg, var(--color-gold) 50%, transparent 50%);
+  background-position:
+    calc(100% - 22px) 50%,
+    calc(100% - 16px) 50%;
+  background-size:
+    6px 6px,
+    6px 6px;
+  background-repeat: no-repeat;
+}
+
+[dir="rtl"] select.form-control {
+  padding-inline-end: var(--space-3);
+  padding-inline-start: 44px;
+  background-position:
+    22px 50%,
+    16px 50%;
+}
+
+select.form-control option,
+select.form-control optgroup {
+  background: #1b1f24;
+  color: var(--color-text);
+}
+
+@media (max-width: 1023px) {
+  .exp-grid,
+  .exp-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .matrix--wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .exp-grid,
+  .exp-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .exp-highlight {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+}

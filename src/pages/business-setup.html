@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      /* Runs before CSS: flags JS, and honours a saved language choice (sc-lang)
+         by switching to the same page in that language. Crawlers have no
+         localStorage, so every URL stays indexable. Arabic is served at the site
+         root, English under /en/. */
+      (function () {
+        var d = document.documentElement;
+        d.classList.add("js");
+        try {
+          var pref = localStorage.getItem("sc-lang");
+          if ((pref === "ar" || pref === "en") && pref !== d.lang) {
+            var file = location.pathname.split("/").pop();
+            if (file === "index.html") file = "";
+            location.replace(
+              (d.lang === "ar" ? "en/" : "../") + file + location.search + location.hash,
+            );
+          }
+        } catch (e) {
+          /* storage unavailable: stay on this page */
+        }
+      })();
+    </script>
+    <title>Business Setup &amp; Corporate Services | Solid Crown</title>
+    <meta
+      name="description"
+      content="Company formation and post-formation services in Saudi Arabia and Egypt for commercial, foreign, technology, contracting, trading, travel and pharmaceutical companies."
+    />
+    <link rel="canonical" href="https://solidcrown.online/business-setup.html" />
+    <meta name="theme-color" content="#080B10" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Solid Crown" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_SA" />
+    <meta property="og:title" content="Business Setup &amp; Corporate Services | Solid Crown" />
+    <meta
+      property="og:description"
+      content="Company formation and post-formation services in Saudi Arabia and Egypt for commercial, foreign, technology, contracting, trading, travel and pharmaceutical companies."
+    />
+    <meta property="og:url" content="https://solidcrown.online/business-setup.html" />
+    <meta
+      property="og:image"
+      content="https://solidcrown.online/assets/images/brand/og-image-1200x630.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Modern glass office building at dusk" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/brand/favicon-32.png" />
+    <link rel="apple-touch-icon" href="assets/images/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link
+      rel="preload"
+      href="assets/fonts/poppins-600-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/fonts/poppins-500-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="assets/images/divisions/detail/business-management-hero-1040.webp"
+      imagesrcset="assets/images/divisions/detail/business-management-hero-900.webp 900w, assets/images/divisions/detail/business-management-hero-1040.webp 1040w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
+    <link rel="stylesheet" href="css/fonts.css?v=5e5dd03a99" />
+    <link rel="stylesheet" href="css/tokens.css?v=d6cf427e3e" />
+    <link rel="stylesheet" href="css/base.css?v=f934bc1d05" />
+    <link rel="stylesheet" href="css/components.css?v=54eec0169b" />
+    <link rel="stylesheet" href="css/sections.css?v=d7025e1371" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{url:index.html}}" },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Business Divisions",
+            "item": "{{url:divisions.html}}"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Business Setup & Corporate Services",
+            "item": "{{url:business-setup.html}}"
+          }
+        ]
+      }
+    </script>
+    <script src="js/components.js?v=5ff19b6f1b" defer></script>
+    <script src="js/main.js?v=364fe44c23" defer></script>
+  </head>
+  <body data-page="setup" class="theme-deep">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div data-component="site-header"></div>
+
+    <main id="main" tabindex="-1">
+      <section class="f-hero" style="--f-hero-overlay: 0.6" aria-labelledby="page-title">
+        <div class="f-hero__media">
+          <img
+            src="assets/images/divisions/detail/business-management-hero-1040.webp"
+            srcset="
+              assets/images/divisions/detail/business-management-hero-900.webp   900w,
+              assets/images/divisions/detail/business-management-hero-1040.webp 1040w
+            "
+            sizes="100vw"
+            width="1040"
+            height="520"
+            alt=""
+            fetchpriority="high"
+          />
+        </div>
+        <div class="container f-hero__content">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol class="list-reset" role="list">
+              <li><a href="index.html">Home</a></li>
+              <li><a href="divisions.html">Business Divisions</a></li>
+              <li><span aria-current="page">Business Setup &amp; Corporate Services</span></li>
+            </ol>
+          </nav>
+          <p class="eyebrow">Business Setup &amp; Corporate Services</p>
+          <h1 class="f-hero__title" id="page-title">
+            <span>Business Setup</span><span>&amp; Corporate Services</span>
+          </h1>
+          <p class="f-hero__lead">
+            Company formation in Saudi Arabia and Egypt, and the corporate services that follow.
+          </p>
+        </div>
+      </section>
+      <section class="d-about" aria-labelledby="setup-intro-title">
+        <div class="container d-about__grid">
+          <figure class="curved-media" data-reveal>
+            <img
+              src="assets/images/divisions/detail/business-management-about-1200.webp"
+              srcset="
+                assets/images/divisions/detail/business-management-about-700.webp   700w,
+                assets/images/divisions/detail/business-management-about-1200.webp 1200w
+              "
+              sizes="(max-width: 1023px) 100vw, 668px"
+              width="1200"
+              height="675"
+              alt="Two business partners shaking hands in front of a city skyline"
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+          <div class="d-about__body" data-reveal>
+            <h2 class="h2" id="setup-intro-title">Overview</h2>
+            <p>
+              SOLID CROWN provides integrated solutions that help investors, entrepreneurs and local
+              and foreign companies set up their businesses and organise their administrative and
+              operational processes in the Kingdom of Saudi Arabia and the Arab Republic of Egypt,
+              by studying the nature of the activity and identifying the requirements and procedures
+              suited to each company according to its type and objectives.
+            </p>
+          </div>
+        </div>
+        <img
+          class="d-about__art"
+          src="assets/images/divisions/detail/lineart-briefcase-chart.webp"
+          width="640"
+          height="442"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </section>
+      <section class="section" aria-labelledby="setup-services-title">
+        <div class="container">
+          <div data-reveal>
+            <div class="section-head">
+              <p class="eyebrow">Our Services</p>
+              <h2 class="h2" id="setup-services-title">Our Services and Areas of Support</h2>
+            </div>
+          </div>
+          <div class="matrix matrix--wide" data-reveal-group>
+            <article class="matrix__col setup-card" data-reveal>
+              <div class="matrix__head">
+                <h3 id="setup-1">
+                  <span class="setup-card__num" aria-hidden="true">1</span>Commercial Company
+                  Formation
+                </h3>
+              </div>
+              <ul class="matrix__list list-reset" role="list">
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Helping to choose the appropriate legal form for the company.</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Formation procedures for limited liability companies, joint-stock companies and
+                    sole proprietorships, in accordance with the available regulations.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Preparing and reviewing the documents required for formation.</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Assisting with commercial registration procedures and the licences linked to
+                    the activity.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Supporting local and foreign investors with the procedures for starting the
+                    business.</span
+                  >
+                </li>
+              </ul>
+            </article>
+            <article class="matrix__col setup-card" data-reveal>
+              <div class="matrix__head">
+                <h3 id="setup-2">
+                  <span class="setup-card__num" aria-hidden="true">2</span>Foreign Companies and
+                  International Investment
+                </h3>
+              </div>
+              <ul class="matrix__list list-reset" role="list">
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Supporting foreign investors who wish to enter the Saudi or Egyptian
+                    market.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Helping to define the ownership structure, the partners and the nature of the
+                    investment.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Following up registration, investment and related licensing requirements.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Coordinating with the relevant authorities and professional service providers
+                    when needed.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Providing administrative support during the formation and start-up
+                    stages.</span
+                  >
+                </li>
+              </ul>
+            </article>
+            <article class="matrix__col setup-card" data-reveal>
+              <div class="matrix__head">
+                <h3 id="setup-3">
+                  <span class="setup-card__num" aria-hidden="true">3</span>Technology and Software
+                  Companies
+                </h3>
+              </div>
+              <ul class="matrix__list list-reset" role="list">
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Helping to set up software development and digital solutions companies.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Identifying the commercial activities suited to technology services.</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Supporting contracting procedures with customers and suppliers.</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Helping to organise the company’s administrative and operational
+                    processes.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Supporting business models based on applications, platforms and digital
+                    subscriptions.</span
+                  >
+                </li>
+              </ul>
+            </article>
+            <article class="matrix__col setup-card" data-reveal>
+              <div class="matrix__head">
+                <h3 id="setup-4">
+                  <span class="setup-card__num" aria-hidden="true">4</span>Contracting and Real
+                  Estate Development Companies
+                </h3>
+              </div>
+              <ul class="matrix__list list-reset" role="list">
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Helping to identify the activities suited to contracting, operation and
+                    maintenance, and real estate development.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Preparing the formation requirements and the licences linked to the
+                    activity.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Organising the company’s administrative and operational structure.</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Helping to prepare contract templates and administrative procedures in
+                    coordination with specialists.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Supporting companies in organising project and supplier files.</span>
+                </li>
+              </ul>
+            </article>
+            <article class="matrix__col setup-card" data-reveal>
+              <div class="matrix__head">
+                <h3 id="setup-5">
+                  <span class="setup-card__num" aria-hidden="true">5</span>Trading, Import and
+                  Export Companies
+                </h3>
+              </div>
+              <ul class="matrix__list list-reset" role="list">
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Helping to set up general trading, distribution, import and export
+                    companies.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Identifying the commercial activities suited to the products and target
+                    markets.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Supporting the related registration and licensing procedures.</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Organising supplier, customer and commercial contract files.</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Helping to prepare the operating structure and to manage sales and
+                    distribution.</span
+                  >
+                </li>
+              </ul>
+            </article>
+            <article class="matrix__col setup-card" data-reveal>
+              <div class="matrix__head">
+                <h3 id="setup-6">
+                  <span class="setup-card__num" aria-hidden="true">6</span>Tourism, Travel and
+                  Logistics Companies
+                </h3>
+              </div>
+              <ul class="matrix__list list-reset" role="list">
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Helping to identify the activities suited to travel, tourism and booking
+                    services.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Supporting the formation procedures and licences required according to the
+                    country and the activity.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Helping to prepare cooperation agreements with hotels and service
+                    providers.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Organising booking operations, customer service and supplier management.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Supporting the formation of traditional and digital tourism business
+                    models.</span
+                  >
+                </li>
+              </ul>
+            </article>
+            <article class="matrix__col setup-card" data-reveal>
+              <div class="matrix__head">
+                <h3 id="setup-7">
+                  <span class="setup-card__num" aria-hidden="true">7</span>Medical and
+                  Pharmaceutical Companies
+                </h3>
+              </div>
+              <ul class="matrix__list list-reset" role="list">
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Helping to identify the commercial and administrative activities suited to the
+                    medical and pharmaceutical sector.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Supporting the formation of distribution, trading and supporting-services
+                    companies.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Organising supplier and customer files and operating procedures.</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Coordinating the professional and regulatory licences required with the
+                    competent authorities.</span
+                  >
+                </li>
+              </ul>
+            </article>
+            <article class="matrix__col setup-card" data-reveal>
+              <div class="matrix__head">
+                <h3 id="setup-8">
+                  <span class="setup-card__num" aria-hidden="true">8</span>Post-Formation Services
+                </h3>
+              </div>
+              <ul class="matrix__list list-reset" role="list">
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Helping to open the related government files and registrations.</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Following up tax and zakat registration requirements according to the
+                    country.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Supporting human resources procedures and employee files.</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Helping to organise administrative accounts, invoices and contracts.</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Preparing the administrative structure and distributing responsibilities.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Supporting expansion procedures and the addition of activities and branches in
+                    line with regulatory requirements.</span
+                  >
+                </li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="why" aria-labelledby="setup-why-title">
+        <div class="container">
+          <div data-reveal>
+            <div class="section-head">
+              <p class="eyebrow">Why SOLID CROWN</p>
+              <h2 class="h2" id="setup-why-title">Why SOLID CROWN?</h2>
+            </div>
+          </div>
+          <div class="matrix matrix--single" data-reveal-group>
+            <article class="matrix__col" data-reveal>
+              <ul class="matrix__list list-reset" role="list">
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Formation solutions that suit the nature of each business activity.</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Support for local and foreign investors.</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span
+                    >Coordination between formation procedures and administrative and operational
+                    requirements.</span
+                  >
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Flexible solutions for start-ups and existing businesses.</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Support in the Saudi and Egyptian markets.</span>
+                </li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="section about-band" aria-labelledby="setup-exp-title">
+        <div class="container">
+          <div data-reveal>
+            <div class="section-head">
+              <p class="eyebrow">Our Experience</p>
+              <h2 class="h2" id="setup-exp-title">Experience in company formation</h2>
+            </div>
+          </div>
+          <div class="exp-highlight g-border" data-reveal>
+            <p class="exp-highlight__value" dir="ltr">100+</p>
+            <div>
+              <p class="exp-highlight__label">Clients supported</p>
+              <p>
+                Our team has helped more than 100 clients with company formation procedures and with
+                services related to starting a business, focusing on simplifying procedures and
+                providing administrative and operational support according to the nature of each
+                project.
+              </p>
+            </div>
+          </div>
+          <p class="note" data-reveal>
+            <strong>Note:</strong> Formation, licensing and approval procedures vary by country,
+            legal form and activity. Specialised regulatory and legal services are provided through
+            licensed bodies and specialists when needed.
+          </p>
+        </div>
+      </section>
+      <section class="cta-build-wrap" aria-labelledby="cta-build-title">
+        <div class="container">
+          <div class="cta-build" data-reveal>
+            <img
+              class="cta-build__media"
+              src="assets/images/cta/build-together.webp"
+              width="540"
+              height="227"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="cta-build__body">
+              <h2 class="h2" id="cta-build-title">Let’s Build Together</h2>
+              <p>Tell us about the company you plan to set up and our team will get back to you.</p>
+              <a class="btn btn--outline" href="contact.html?sector=setup"
+                >Request this service <span class="icon icon--arrow-round" aria-hidden="true"></span
+              ></a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div data-component="site-footer"></div>
+  </body>
+</html>

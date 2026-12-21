@@ -11,21 +11,24 @@ export const { chromium } = require(`${TOOLS}/playwright`);
 export const axeSource = readFileSync(`${TOOLS}/axe-core/axe.min.js`, "utf8");
 export const BASE = process.env.SC_BASE || "http://127.0.0.1:8765/";
 
+// Page files that exist in both languages: Arabic (primary) at the root, English under en/.
 export const EN = [
   "index.html",
   "about.html",
   "divisions.html",
+  "services.html",
+  "technology-digital-solutions.html",
   "construction-contracting.html",
   "travel-tourism.html",
-  "general-services.html",
+  "business-setup.html",
+  "food-solutions.html",
   "business-management.html",
-  "hospitality.html",
-  "technology-digital-solutions.html",
   "projects.html",
   "partners.html",
+  "team.html",
   "contact.html",
 ];
-export const PAGES = [...EN, "404.html", ...EN.map((f) => "ar/" + f)];
+export const PAGES = [...EN, "404.html", ...EN.map((f) => "en/" + f)];
 export const WIDTHS = [320, 375, 768, 1024, 1440, 1870, 1920];
 
 let fails = 0;

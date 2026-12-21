@@ -9,7 +9,7 @@
   "use strict";
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const desktopNav = window.matchMedia("(min-width: 1100px)");
+  const desktopNav = window.matchMedia("(min-width: 1440px)");
 
   /* ---------------- Header scrolled state ---------------- */
   const header = document.getElementById("site-header");

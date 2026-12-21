@@ -8,10 +8,12 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
+import { parseRedirects, redirectFor } from "./htaccess-redirects.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const PORT = Number(process.argv[2] || process.env.PORT || 8000);
 const HOST = "127.0.0.1";
+const REDIRECTS = parseRedirects();
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -41,7 +43,7 @@ const COMPRESSIBLE = new Set([
   ".svg",
 ]);
 const BLOCKED =
-  /^\/(docs|design-source|reports|node_modules|tools|tests|i18n|\.lighthouseci|\.vscode)(\/|$)|^\/(package(-lock)?\.json|eslint\.config\.js|lighthouserc\.json)$/;
+  /^\/(docs|design-source|reports|node_modules|tools|tests|i18n|src|\.lighthouseci|\.vscode)(\/|$)|^\/(package(-lock)?\.json|eslint\.config\.js|lighthouserc\.json)$/;
 
 async function send(res, req, file, status = 200) {
   const ext = extname(file).toLowerCase();
@@ -65,6 +67,17 @@ const server = createServer(async (req, res) => {
     let path = decodeURIComponent(new URL(req.url, `http://${HOST}`).pathname);
     if (BLOCKED.test(path) || path.split("/").some((seg) => seg.startsWith(".") && seg !== "")) {
       res.writeHead(403).end("Forbidden");
+      return;
+    }
+    const moved = redirectFor(path, REDIRECTS);
+    if (moved) {
+      // Same 301 rules as production (.htaccess), relative to this server.
+      res.writeHead(301, { Location: moved + new URL(req.url, `http://${HOST}`).search });
+      res.end();
+      return;
+    }
+    if (path === "/en") {
+      res.writeHead(301, { Location: "/en/" }).end();
       return;
     }
     if (path.endsWith("/")) path += "index.html";

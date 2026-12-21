@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      /* Runs before CSS: flags JS, and honours a saved language choice (sc-lang)
+         by switching to the same page in that language. Crawlers have no
+         localStorage, so every URL stays indexable. Arabic is served at the site
+         root, English under /en/. */
+      (function () {
+        var d = document.documentElement;
+        d.classList.add("js");
+        try {
+          var pref = localStorage.getItem("sc-lang");
+          if ((pref === "ar" || pref === "en") && pref !== d.lang) {
+            var file = location.pathname.split("/").pop();
+            if (file === "index.html") file = "";
+            location.replace(
+              (d.lang === "ar" ? "en/" : "../") + file + location.search + location.hash,
+            );
+          }
+        } catch (e) {
+          /* storage unavailable: stay on this page */
+        }
+      })();
+    </script>
+    <title>Travel, Tourism &amp; Event Management | Solid Crown</title>
+    <meta
+      name="description"
+      content="Flight, hotel and car bookings, corporate and group travel, medical conferences and professional meetings, Cycle and Standalone Meetings, visas and logistics."
+    />
+    <link rel="canonical" href="https://solidcrown.online/travel-tourism.html" />
+    <meta name="theme-color" content="#080B10" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Solid Crown" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_SA" />
+    <meta property="og:title" content="Travel, Tourism &amp; Event Management | Solid Crown" />
+    <meta
+      property="og:description"
+      content="Flight, hotel and car bookings, corporate and group travel, medical conferences and professional meetings, Cycle and Standalone Meetings, visas and logistics."
+    />
+    <meta property="og:url" content="https://solidcrown.online/travel-tourism.html" />
+    <meta
+      property="og:image"
+      content="https://solidcrown.online/assets/images/brand/og-image-1200x630.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Modern glass office building at dusk" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/brand/favicon-32.png" />
+    <link rel="apple-touch-icon" href="assets/images/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link
+      rel="preload"
+      href="assets/fonts/poppins-600-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/fonts/poppins-500-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="assets/images/divisions/detail/travel-hero-1600.webp"
+      imagesrcset="assets/images/divisions/detail/travel-hero-900.webp 900w, assets/images/divisions/detail/travel-hero-1600.webp 1600w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
+    <link rel="stylesheet" href="css/fonts.css?v=5e5dd03a99" />
+    <link rel="stylesheet" href="css/tokens.css?v=d6cf427e3e" />
+    <link rel="stylesheet" href="css/base.css?v=f934bc1d05" />
+    <link rel="stylesheet" href="css/components.css?v=54eec0169b" />
+    <link rel="stylesheet" href="css/sections.css?v=d7025e1371" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{url:index.html}}" },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Business Divisions",
+            "item": "{{url:divisions.html}}"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Travel, Tourism & Event Management",
+            "item": "{{url:travel-tourism.html}}"
+          }
+        ]
+      }
+    </script>
+    <script src="js/components.js?v=5ff19b6f1b" defer></script>
+    <script src="js/main.js?v=364fe44c23" defer></script>
+  </head>
+  <body data-page="divisions" class="theme-deep">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div data-component="site-header"></div>
+
+    <main id="main" tabindex="-1">
+      <section class="f-hero" style="--f-hero-overlay: 0.6" aria-labelledby="page-title">
+        <div class="f-hero__media">
+          <img
+            src="assets/images/divisions/detail/travel-hero-1600.webp"
+            srcset="
+              assets/images/divisions/detail/travel-hero-900.webp   900w,
+              assets/images/divisions/detail/travel-hero-1600.webp 1600w
+            "
+            sizes="100vw"
+            width="1600"
+            height="800"
+            alt=""
+            fetchpriority="high"
+          />
+        </div>
+        <div class="container f-hero__content">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol class="list-reset" role="list">
+              <li><a href="index.html">Home</a></li>
+              <li><a href="divisions.html">Business Divisions</a></li>
+              <li><span aria-current="page">Travel, Tourism &amp; Event Management</span></li>
+            </ol>
+          </nav>
+          <p class="eyebrow">Travel, Tourism &amp; Events</p>
+          <h1 class="f-hero__title" id="page-title">
+            <span>Travel, Tourism</span><span>&amp; Event Management</span>
+          </h1>
+          <p class="f-hero__lead">
+            Corporate and group travel, medical conferences and professional meetings, backed by
+            more than 10 years of experience in the travel market.
+          </p>
+        </div>
+      </section>
+      <section class="d-about" aria-labelledby="about-division-title">
+        <div class="container d-about__grid">
+          <figure class="curved-media" data-reveal>
+            <img
+              src="assets/images/divisions/detail/travel-about-1200.webp"
+              srcset="
+                assets/images/divisions/detail/travel-about-700.webp   700w,
+                assets/images/divisions/detail/travel-about-1200.webp 1200w
+              "
+              sizes="(max-width: 1023px) 100vw, 668px"
+              width="1200"
+              height="675"
+              alt="Passenger aircraft flying above the clouds at sunset"
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+          <div class="d-about__body" data-reveal>
+            <h2 class="h2" id="about-division-title">Overview</h2>
+            <p>
+              SOLID CROWN manages travel for companies and groups and organises events, with
+              particular experience in the pharmaceutical sector.
+            </p>
+            <p>
+              Our team has more than 10 years of experience in the travel and tourism market,
+              especially in managing corporate and group travel and events.
+            </p>
+          </div>
+        </div>
+        <img
+          class="d-about__art"
+          src="assets/images/divisions/detail/lineart-globe.webp"
+          width="640"
+          height="442"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </section>
+      <section class="services" aria-labelledby="services-title">
+        <div class="container">
+          <div data-reveal>
+            <div class="section-head">
+              <p class="eyebrow">Our Services</p>
+              <h2 class="h2" id="services-title">Services</h2>
+            </div>
+          </div>
+          <div class="matrix matrix--single" data-reveal-group>
+            <article class="matrix__col" data-reveal>
+              <ul class="matrix__list list-reset" role="list">
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Flight, hotel and car bookings</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Corporate and group travel management</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>International and domestic trip organisation</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Medical conferences and professional meetings</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Cycle Meetings and Standalone Meetings</span>
+                </li>
+                <li>
+                  <span class="icon icon--check-gold" aria-hidden="true"></span
+                  ><span>Visa coordination and logistics services</span>
+                </li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="section about-band" aria-labelledby="expertise-title">
+        <div class="container">
+          <div data-reveal>
+            <div class="section-head">
+              <p class="eyebrow">Expertise</p>
+              <h2 class="h2" id="expertise-title">Areas of Expertise</h2>
+            </div>
+          </div>
+          <div data-reveal>
+            <ul class="chip-list list-reset" role="list" aria-labelledby="expertise-title">
+              <li>Corporate travel management</li>
+              <li>Group travel</li>
+              <li>Pharmaceutical-sector events</li>
+              <li>Medical conferences and professional meetings</li>
+              <li>Visa and logistics coordination</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="experience-title">
+        <div class="container">
+          <div data-reveal>
+            <div class="section-head">
+              <p class="eyebrow">Relevant Experience</p>
+              <h2 class="h2" id="experience-title">Experience in this field</h2>
+            </div>
+          </div>
+          <ul class="exp-grid list-reset" role="list" data-reveal-group>
+            <li class="exp-card g-border" data-reveal>
+              <h3 class="exp-card__title">Pharmaceutical company trips, groups and meetings</h3>
+              <p>
+                Organisation of trips, groups and meetings for a pharmaceutical company, with more
+                than 300 participants.
+              </p>
+            </li>
+            <li class="exp-card g-border" data-reveal>
+              <h3 class="exp-card__title">Physician travel and conference registration</h3>
+              <p>
+                Trip organisation and registration of physicians for international conferences and
+                courses, for a pharmaceutical company.
+              </p>
+            </li>
+            <li class="exp-card g-border" data-reveal>
+              <h3 class="exp-card__title">Standalone Meetings and group bookings</h3>
+              <p>
+                Standalone Meeting events and group booking management for pharmaceutical companies.
+              </p>
+            </li>
+            <li class="exp-card g-border" data-reveal>
+              <h3 class="exp-card__title">Business group travel management</h3>
+              <p>
+                Organising and managing travel bookings and related services for a business group.
+              </p>
+            </li>
+            <li class="exp-card g-border" data-reveal>
+              <h3 class="exp-card__title">Government and university group trips</h3>
+              <p>Group trips for Gulf entities and universities, including government groups.</p>
+            </li>
+          </ul>
+          <p class="note" data-reveal>
+            Client and project names are not listed. They are published only with the owners’
+            approval.
+          </p>
+        </div>
+      </section>
+      <section class="cta-build-wrap" aria-labelledby="cta-build-title">
+        <div class="container">
+          <div class="cta-build" data-reveal>
+            <img
+              class="cta-build__media"
+              src="assets/images/cta/build-together.webp"
+              width="540"
+              height="227"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="cta-build__body">
+              <h2 class="h2" id="cta-build-title">Let’s Build Together</h2>
+              <p>Tell us about your requirements and our team will get back to you.</p>
+              <a class="btn btn--outline" href="contact.html?sector=travel"
+                >Request this service <span class="icon icon--arrow-round" aria-hidden="true"></span
+              ></a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div data-component="site-footer"></div>
+  </body>
+</html>

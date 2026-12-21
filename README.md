@@ -10,8 +10,11 @@ npm ci
 npm run serve          # http://127.0.0.1:8000
 ```
 
-- English pages (`*.html`) are the source. `ar/*.html` is generated from `i18n/ar.json` by
-  `npm run i18n`. Do not edit `ar/` by hand.
+- **Arabic is the default language.** Edit the English source pages in `src/pages/*.html`. `npm run i18n`
+  (`tools/build-i18n.mjs`, dictionary `i18n/ar.json`) generates the Arabic pages at the site root
+  (`/*.html`) and the English pages under `/en/`. Do not edit the generated root or `en/` pages by hand.
+- Legacy `/ar/…` URLs and retired pages are permanent 301 redirects defined in `.htaccess`
+  (the local server applies the same rules). `sitemap.xml` is generated with hreflang alternates.
 - After any CSS/JS change, run `npm run stamp`. It refreshes the `?v=` cache hashes in every page.
 
 ## Publish
