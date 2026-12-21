@@ -1,9 +1,10 @@
 /* ==========================================================================
-   Solid Crown — Contact form (mailto, no backend)
-   Validates the form, then opens the visitor's email app with a prefilled
-   message to sales@solidcrown.online. Nothing is sent by the website itself,
-   so no "sent" confirmation is ever shown — only instructions to press Send.
-   Messages come from <template id="cf-i18n"> (translated per language).
+   Solid Crown — Contact form (WhatsApp, no backend)
+   Validates the form, then opens WhatsApp (https://wa.me/966547387986) with a
+   formatted message in the page language. Works with WhatsApp Web / Desktop,
+   Android and iOS. Nothing is sent by the website itself and the form is never
+   cleared, so no "sent" confirmation is shown — only instructions to press Send
+   inside WhatsApp. Messages come from <template id="cf-i18n"> (per language).
    ========================================================================== */
 (function () {
   "use strict";
@@ -11,8 +12,7 @@
   const form = document.getElementById("contact-form");
   if (!form) return;
 
-  const SUBJECT_BASE = "New Contact Inquiry - Solid Crown";
-  const recipient = form.dataset.recipient || "sales@solidcrown.online";
+  const WHATSAPP_NUMBER = form.dataset.whatsapp || "966547387986";
   const tpl = document.getElementById("cf-i18n");
   const t = (key) => tpl?.content.querySelector(`[data-key="${key}"]`)?.textContent.trim() || key;
 
@@ -34,8 +34,8 @@
   const copyText = form.querySelector("#cf-copy-text");
   const copyTextWrap = form.querySelector("#cf-copy-text-wrap");
   const copiedOk = copied ? copied.textContent.trim() : "";
+  const waLink = form.querySelector("#cf-wa-link");
   let lastBody = "";
-  let subject = SUBJECT_BASE;
 
   // No spaces, one "@", a domain made of non-empty labels, and a 2+ letter ending.
   const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/;
@@ -130,23 +130,24 @@
     };
   };
 
-  // CRLF line breaks, as RFC 6068 specifies for mailto bodies.
-  const buildBody = ({ name, company, email, phone, country, sector, service, message }) =>
+  // WhatsApp formatting: *bold* labels, _italic_ footer, plain line breaks.
+  const buildMessage = ({ name, company, email, phone, country, sector, service, message }) =>
     [
-      `${t("labelName")}: ${name}`,
-      `${t("labelCompany")}: ${company || t("notProvided")}`,
-      `${t("labelEmail")}: ${email}`,
-      `${t("labelPhone")}: ${phone || t("notProvided")}`,
-      `${t("labelCountry")}: ${country || t("notProvided")}`,
-      `${t("labelSector")}: ${sector}`,
-      `${t("labelService")}: ${service || t("notProvided")}`,
+      `*${t("waTitle")}*`,
       "",
-      `${t("labelMessage")}:`,
-      message.replace(/\r?\n/g, "\r\n"),
+      `*${t("labelName")}:* ${name}`,
+      `*${t("labelCompany")}:* ${company || t("notProvided")}`,
+      `*${t("labelEmail")}:* ${email}`,
+      `*${t("labelPhone")}:* ${phone || t("notProvided")}`,
+      `*${t("labelCountry")}:* ${country || t("notProvided")}`,
+      `*${t("labelSector")}:* ${sector}`,
+      `*${t("labelService")}:* ${service || t("notProvided")}`,
       "",
-      "—",
-      t("footer"),
-    ].join("\r\n");
+      `*${t("labelMessage")}:*`,
+      message.replace(/\r\n?/g, "\n"),
+      "",
+      `_${t("footer")}_`,
+    ].join("\n");
 
   // Clear a field's error as soon as it becomes valid while typing.
   Object.values(fields).forEach((input) => {
@@ -163,21 +164,23 @@
       result.errors[0].focus();
       return;
     }
-    lastBody = buildBody(result);
-    subject = `${SUBJECT_BASE} - ${result.sectorCode}`;
-    const url = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lastBody)}`;
+    lastBody = buildMessage(result);
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lastBody)}`;
 
-    // Instructions (not a success message), then hand off to the email app.
+    // Instructions (not a success message), then hand off to WhatsApp.
     copied.hidden = true;
     if (copyTextWrap) copyTextWrap.hidden = true;
+    if (waLink) waLink.href = url;
     status.hidden = false;
     status.focus({ preventScroll: false });
-    form.dispatchEvent(new CustomEvent("sc:mailto", { detail: { url } }));
-    window.location.href = url;
+    form.dispatchEvent(new CustomEvent("sc:whatsapp", { detail: { url } }));
+    // A user gesture is running, so the new tab is allowed; if it is blocked, use this tab.
+    const win = window.open(url, "_blank");
+    if (win) win.opener = null;
+    else window.location.href = url;
   });
 
-  const fullText = () =>
-    `${t("labelTo")}: ${recipient}\n${t("labelSubject")}: ${subject}\n\n${lastBody.replace(/\r\n/g, "\n")}`;
+  const fullText = () => lastBody;
 
   // Older browsers / non-secure contexts: copy through a temporary selection.
   const legacyCopy = (text) => {

@@ -74,10 +74,11 @@
     />
     <link rel="preload" href="assets/fonts/cairo-arabic-variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="css/fonts.css?v=5e5dd03a99" />
-    <link rel="stylesheet" href="css/tokens.css?v=d6cf427e3e" />
+    <link rel="stylesheet" href="css/tokens.css?v=cbc4b9f93b" />
     <link rel="stylesheet" href="css/base.css?v=f934bc1d05" />
-    <link rel="stylesheet" href="css/components.css?v=54eec0169b" />
-    <link rel="stylesheet" href="css/sections.css?v=d7025e1371" />
+    <link rel="stylesheet" href="css/components.css?v=67587a4d7e" />
+    <link rel="stylesheet" href="css/sections.css?v=2fbfcde210" />
+    <link rel="stylesheet" href="css/premium.css?v=4522692100" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -99,10 +100,10 @@
         ]
       }
     </script>
-    <script src="js/components.js?v=fa79fbd175" defer></script>
-    <script src="js/main.js?v=364fe44c23" defer></script>
+    <script src="js/components.js?v=aa02d539c9" defer></script>
+    <script src="js/main.js?v=b91e0e09b5" defer></script>
   </head>
-  <body data-page="divisions" class="theme-deep">
+  <body data-page="divisions" data-division="food" class="theme-deep">
     <a class="skip-link" href="#main">تخطَّ إلى المحتوى الرئيسي</a>
     <div data-component="site-header"></div>
 
@@ -110,10 +111,10 @@
       <section class="f-hero" style="--f-hero-overlay: 0.6" aria-labelledby="page-title">
         <div class="f-hero__media">
           <img
-            src="assets/images/divisions/overview-hero-1600.webp"
+            src="assets/images/divisions/detail/food-hero-1600.webp"
             srcset="
-              assets/images/divisions/overview-hero-900.webp   900w,
-              assets/images/divisions/overview-hero-1600.webp 1600w
+              assets/images/divisions/detail/food-hero-900.webp   900w,
+              assets/images/divisions/detail/food-hero-1600.webp 1600w
             "
             sizes="100vw"
             width="1600"
@@ -139,12 +140,17 @@
       </section>
       <section class="d-about" aria-labelledby="about-division-title">
         <div class="container d-about__grid">
-          <figure class="curved-media curved-media--art" data-reveal>
+          <figure class="curved-media" data-reveal>
             <img
-              src="assets/images/divisions/detail/lineart-cloche.webp"
-              width="640"
-              height="442"
-              alt=""
+              src="assets/images/divisions/detail/food-about-1200.webp"
+              srcset="
+                assets/images/divisions/detail/food-about-700.webp   700w,
+                assets/images/divisions/detail/food-about-1200.webp 1200w
+              "
+              sizes="(max-width: 1023px) 100vw, 668px"
+              width="1200"
+              height="675"
+              alt="صورة توضيحية لبوفيه ضيافة بأطباق ساخنة وسلطة وفاكهة"
               loading="lazy"
               decoding="async"
             />
@@ -156,15 +162,6 @@
             </p>
           </div>
         </div>
-        <img
-          class="d-about__art"
-          src="assets/images/divisions/detail/lineart-cloche.webp"
-          width="640"
-          height="442"
-          alt=""
-          loading="lazy"
-          decoding="async"
-        />
       </section>
       <section class="services" aria-labelledby="services-title">
         <div class="container">
@@ -231,27 +228,17 @@
               <p>أنظمة تدعم إدارة عمليات المطابخ السحابية.</p>
             </li>
           </ul>
-          <p class="note" data-reveal>
-            لا تُذكر أسماء العملاء والمشروعات، ولا تُنشر إلا بعد موافقة أصحابها.
-          </p>
         </div>
       </section>
-      <section class="cta-build-wrap" aria-labelledby="cta-build-title">
+      <section class="closing-cta" aria-labelledby="cta-title">
         <div class="container">
-          <div class="cta-build" data-reveal>
-            <img
-              class="cta-build__media"
-              src="assets/images/cta/build-together.webp"
-              width="540"
-              height="227"
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-            <div class="cta-build__body">
-              <h2 class="h2" id="cta-build-title">لنبنِ معاً</h2>
+          <div class="closing-cta__panel" data-reveal>
+            <div class="closing-cta__text">
+              <h2 class="h2" id="cta-title">لنبنِ معاً</h2>
               <p>أخبرنا باحتياجاتك وسيتواصل معك فريقنا.</p>
-              <a class="btn btn--outline" href="contact.html?sector=food"
+            </div>
+            <div class="closing-cta__actions">
+              <a class="btn btn--primary" href="contact.html?sector=food"
                 >اطلب هذه الخدمة <span class="icon icon--arrow-round" aria-hidden="true"></span
               ></a>
             </div>

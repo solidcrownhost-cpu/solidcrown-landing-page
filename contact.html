@@ -74,10 +74,11 @@
     />
     <link rel="preload" href="assets/fonts/cairo-arabic-variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="css/fonts.css?v=5e5dd03a99" />
-    <link rel="stylesheet" href="css/tokens.css?v=d6cf427e3e" />
+    <link rel="stylesheet" href="css/tokens.css?v=cbc4b9f93b" />
     <link rel="stylesheet" href="css/base.css?v=f934bc1d05" />
-    <link rel="stylesheet" href="css/components.css?v=54eec0169b" />
-    <link rel="stylesheet" href="css/sections.css?v=d7025e1371" />
+    <link rel="stylesheet" href="css/components.css?v=67587a4d7e" />
+    <link rel="stylesheet" href="css/sections.css?v=2fbfcde210" />
+    <link rel="stylesheet" href="css/premium.css?v=4522692100" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -105,8 +106,8 @@
         }
       }
     </script>
-    <script src="js/components.js?v=fa79fbd175" defer></script>
-    <script src="js/main.js?v=364fe44c23" defer></script>
+    <script src="js/components.js?v=aa02d539c9" defer></script>
+    <script src="js/main.js?v=b91e0e09b5" defer></script>
   </head>
   <body data-page="contact" class="theme-night">
     <a class="skip-link" href="#main">تخطَّ إلى المحتوى الرئيسي</a>
@@ -156,13 +157,31 @@
                 <li>
                   <a class="info-card" href="tel:+966547387986"
                     ><span
+                      class="icon icon--phone icon--xl info-card__icon"
+                      aria-hidden="true"
+                    ></span
+                    ><span class="info-card__divider" aria-hidden="true"></span
+                    ><span class="info-card__body"
+                      ><span class="info-card__label">الهاتف</span
+                      ><span class="info-card__value" dir="ltr">+966 54 738 7986</span></span
+                    ></a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="info-card"
+                    href="https://wa.me/966547387986"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    ><span
                       class="icon icon--whatsapp icon--xl info-card__icon"
                       aria-hidden="true"
                     ></span
                     ><span class="info-card__divider" aria-hidden="true"></span
                     ><span class="info-card__body"
-                      ><span class="info-card__label">الهاتف أو واتساب</span
-                      ><span class="info-card__value" dir="ltr">+966 54 738 7986</span></span
+                      ><span class="info-card__label">واتساب</span
+                      ><span class="info-card__value" dir="ltr">+966 54 738 7986</span
+                      ><span class="visually-hidden">(يفتح في علامة تبويب جديدة)</span></span
                     ></a
                   >
                 </li>
@@ -222,7 +241,7 @@
               class="contact-form"
               id="contact-form"
               novalidate
-              data-recipient="sales@solidcrown.online"
+              data-whatsapp="966547387986"
               aria-labelledby="form-title"
             >
               <h2 class="visually-hidden" id="form-title">أرسل لنا رسالة</h2>
@@ -422,18 +441,28 @@
                 ></textarea>
                 <p class="form-error" id="cf-message-error"></p>
               </div>
-              <button type="submit" class="form-submit">إرسال الرسالة</button>
+              <button type="submit" class="form-submit btn btn--primary">
+                <span class="icon icon--whatsapp" aria-hidden="true"></span>إرسال عبر واتساب
+              </button>
               <p class="form-note">
-                الحقول المعلَّمة بـ * إلزامية. يفتح الزر «إرسال الرسالة» تطبيق البريد لديك وفيه رسالتك جاهزة للإرسال إلى sales@solidcrown.online، ثم عليك الضغط على «إرسال» في تطبيق البريد.
+                الحقول المعلَّمة بـ * إلزامية. يفتح زر «إرسال عبر واتساب» محادثة واتساب برسالتك جاهزة للإرسال إلى الرقم ‎+966 54 738 7986‎. ثم عليك الضغط على «إرسال» داخل واتساب.
               </p>
               <div class="form-status" id="cf-status" role="status" tabindex="-1" hidden>
-                <strong>يُفترض أن تطبيق البريد لديك مفتوح الآن.</strong>
+                <strong>يجب أن يكون واتساب مفتوحًا الآن.</strong>
                 <p>
-                  يُرجى مراجعة الرسالة ثم الضغط على «إرسال» في تطبيق البريد لإكمال استفسارك. لم تُرسَل رسالتك بعد.
+                  يرجى مراجعة الرسالة ثم الضغط على «إرسال» داخل واتساب لإتمام استفسارك. لم يتم إرسال رسالتك بعد.
                 </p>
                 <p>
-                  لم يُفتح تطبيق البريد؟ راسلنا مباشرة على
-                  <a class="link" href="mailto:sales@solidcrown.online">sales@solidcrown.online</a>، أو انسخ رسالتك والصقها في أي خدمة بريد.
+                  لم يفتح واتساب؟
+                  <a
+                    class="link"
+                    id="cf-wa-link"
+                    href="https://wa.me/966547387986"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >افتح واتساب<span class="visually-hidden"> (يفتح في علامة تبويب جديدة)</span></a
+                  >، أو انسخ رسالتك والصقها في واتساب. يمكنك أيضًا مراسلتنا عبر البريد الإلكتروني:
+                  <a class="link" href="mailto:sales@solidcrown.online">sales@solidcrown.online</a>.
                 </p>
                 <div class="btn-row">
                   <button type="button" class="btn btn--outline btn--sm" id="cf-copy">
@@ -468,8 +497,7 @@
                 <span data-key="labelSector">القطاع المطلوب</span>
                 <span data-key="labelService">الخدمة المطلوبة</span>
                 <span data-key="labelMessage">الرسالة</span>
-                <span data-key="labelTo">إلى</span>
-                <span data-key="labelSubject">الموضوع</span>
+                <span data-key="waTitle">استفسار جديد من موقع سوليد كرون</span>
                 <span data-key="notProvided">غير مُدخل</span>
                 <span data-key="footer">أُرسلت من نموذج التواصل على solidcrown.online</span>
                 <span data-key="copyFailed"
@@ -535,60 +563,9 @@
           </div>
         </div>
       </section>
-      <section class="cta-ready-wrap" aria-labelledby="cta-ready-title">
-        <div class="container">
-          <div class="cta-ready" data-reveal>
-            <img
-              class="cta-ready__media"
-              src="assets/images/home/about-building-800.webp"
-              srcset="
-                assets/images/home/about-building-800.webp   800w,
-                assets/images/home/about-building-1536.webp 1536w
-              "
-              sizes="(max-width: 1327px) 100vw, 1327px"
-              width="1536"
-              height="1024"
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-            <div class="cta-ready__text">
-              <h2 id="cta-ready-title">هل أنت مستعد للعمل معنا؟</h2>
-              <p>
-                أخبرنا عن عملك والقطاع الذي تحتاجه، وسيرد عليك فريقنا.
-              </p>
-              <a class="btn btn--solid-gold" href="contact.html"
-                >تواصل معنا <span class="icon icon--arrow-right" aria-hidden="true"></span
-              ></a>
-            </div>
-            <ul class="cta-ready__stats list-reset" role="list">
-              <li class="cta-ready__stat">
-                <span class="cta-ready__value" dir="ltr">6</span
-                ><span class="cta-ready__label">قطاعات أعمال</span>
-              </li>
-              <li class="cta-ready__stat">
-                <span class="cta-ready__value" dir="ltr">10+</span
-                ><span class="cta-ready__label"
-                  >سنوات من خبرة الفريق في السياحة والسفر</span
-                >
-              </li>
-              <li class="cta-ready__stat">
-                <span class="cta-ready__value" dir="ltr">100+</span
-                ><span class="cta-ready__label">عميل تم دعمه في تأسيس الشركات</span>
-              </li>
-              <li class="cta-ready__stat">
-                <span class="cta-ready__value" dir="ltr">2</span
-                ><span class="cta-ready__label"
-                  >سوقان لتأسيس الشركات: السعودية ومصر</span
-                >
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
     </main>
 
     <div data-component="site-footer"></div>
-    <script src="js/contact-form.js?v=ca47ec974b" defer></script>
+    <script src="js/contact-form.js?v=dc03b11716" defer></script>
   </body>
 </html>

@@ -9,7 +9,8 @@
   "use strict";
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const desktopNav = window.matchMedia("(min-width: 1440px)");
+  const desktopNav = window.matchMedia("(min-width: 1100px)");
+  const hoverPointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
   /* ---------------- Header scrolled state ---------------- */
   const header = document.getElementById("site-header");
@@ -81,6 +82,53 @@
 
     desktopNav.addEventListener("change", (e) => {
       if (e.matches && isOpen()) setOpen(false, { restoreFocus: false });
+    });
+  }
+
+  /* ---------------- Dropdown menus ---------------- */
+  const menuItems = [...document.querySelectorAll(".site-nav__item.has-menu")];
+  const setMenu = (li, open) => {
+    li.classList.toggle("is-open", open);
+    li.querySelector(".site-nav__toggle").setAttribute("aria-expanded", String(open));
+  };
+  const closeMenus = (except) => menuItems.forEach((li) => li !== except && setMenu(li, false));
+  const hoverMenus = () => desktopNav.matches && hoverPointer.matches;
+  menuItems.forEach((li) => {
+    li.querySelector(".site-nav__toggle").addEventListener("click", () => {
+      const open = !li.classList.contains("is-open");
+      closeMenus(li);
+      setMenu(li, open);
+    });
+    li.addEventListener("mouseenter", () => {
+      if (!hoverMenus()) return;
+      closeMenus(li);
+      setMenu(li, true);
+    });
+    li.addEventListener("mouseleave", () => hoverMenus() && setMenu(li, false));
+    li.addEventListener("focusout", (e) => {
+      if (desktopNav.matches && !li.contains(e.relatedTarget)) setMenu(li, false);
+    });
+  });
+  document.addEventListener("click", (e) => {
+    if (desktopNav.matches && !e.target.closest(".site-nav__item.has-menu")) closeMenus();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (
+      e.key !== "Escape" ||
+      e.defaultPrevented ||
+      (toggle && toggle.getAttribute("aria-expanded") === "true")
+    )
+      return;
+    const open = menuItems.find((li) => li.classList.contains("is-open"));
+    if (!open) return;
+    setMenu(open, false);
+    open.querySelector(".site-nav__toggle").focus();
+  });
+  // In the phone/tablet drawer the group of the current page starts open.
+  if (toggle) {
+    toggle.addEventListener("click", () => {
+      if (toggle.getAttribute("aria-expanded") !== "true") return;
+      menuItems.forEach((li) => li.classList.contains("is-current") && setMenu(li, true));
     });
   }
 

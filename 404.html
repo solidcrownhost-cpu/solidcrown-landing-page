@@ -16,10 +16,11 @@
     <link rel="icon" type="image/png" sizes="32x32" href="assets/images/brand/favicon-32.png" />
     <link rel="apple-touch-icon" href="assets/images/brand/apple-touch-icon.png" />
     <link rel="stylesheet" href="css/fonts.css?v=5e5dd03a99" />
-    <link rel="stylesheet" href="css/tokens.css?v=d6cf427e3e" />
+    <link rel="stylesheet" href="css/tokens.css?v=cbc4b9f93b" />
     <link rel="stylesheet" href="css/base.css?v=f934bc1d05" />
-    <link rel="stylesheet" href="css/components.css?v=54eec0169b" />
-    <link rel="stylesheet" href="css/sections.css?v=d7025e1371" />
+    <link rel="stylesheet" href="css/components.css?v=67587a4d7e" />
+    <link rel="stylesheet" href="css/sections.css?v=2fbfcde210" />
+    <link rel="stylesheet" href="css/premium.css?v=4522692100" />
     <script>
       /* One 404 page serves every missing URL. Arabic is the default; English is shown
          only when the missing URL is under /en/. No redirect, no stored preference. */
@@ -39,20 +40,20 @@
         display: none !important;
       }
     </style>
-    <script src="js/components.js?v=fa79fbd175" defer></script>
-    <script src="js/main.js?v=364fe44c23" defer></script>
+    <script src="js/components.js?v=aa02d539c9" defer></script>
+    <script src="js/main.js?v=b91e0e09b5" defer></script>
   </head>
   <body data-page="404">
     <div data-component="site-header"></div>
 
     <main id="main" tabindex="-1">
       <section class="error-page">
-        <div class="container" style="display: grid; justify-items: center; gap: 24px">
+        <div class="container error-page__inner">
           <p class="error-page__code" aria-hidden="true">404</p>
-          <div data-l="en" lang="en" style="display: grid; justify-items: center; gap: 24px">
+          <div data-l="en" lang="en" class="error-page__lang">
             <h1 class="h2">Page not found</h1>
             <p class="lead">The page you are looking for doesn’t exist or has been moved.</p>
-            <div class="btn-row" style="justify-content: center">
+            <div class="btn-row error-page__actions">
               <a class="btn btn--primary" href="en/">
                 Back to Home
                 <span class="btn__badge"
@@ -67,15 +68,10 @@
               </a>
             </div>
           </div>
-          <div
-            data-l="ar"
-            lang="ar"
-            dir="rtl"
-            style="display: grid; justify-items: center; gap: 24px"
-          >
+          <div data-l="ar" lang="ar" dir="rtl" class="error-page__lang">
             <h1 class="h2">الصفحة غير موجودة</h1>
             <p class="lead">الصفحة التي تبحث عنها غير موجودة أو تم نقلها.</p>
-            <div class="btn-row" style="justify-content: center">
+            <div class="btn-row error-page__actions">
               <a class="btn btn--primary" href="./">
                 العودة إلى الرئيسية
                 <span class="btn__badge"

@@ -18,13 +18,17 @@
   /* ------------------------------------------------------------------ */
   /* Color — surfaces                                                    */
   /* ------------------------------------------------------------------ */
-  --color-bg: #282a2e; /* [F] page / section background */
-  --color-bg-hero: #080b10; /* [F] hero section base */
-  --color-surface: rgba(22, 25, 29, 0.36); /* [F] feature (why-us) card */
-  --color-surface-strong: rgba(21, 22, 26, 0.59); /* [F] CTA banner */
-  --color-surface-caption: rgba(40, 42, 46, 0.61); /* [F] division card caption bar */
-  --color-surface-glass: rgba(255, 255, 255, 0.12); /* [F] outline / secondary button fill */
-  --color-surface-icon: rgba(52, 45, 34, 0.44); /* [F] 80px icon tile */
+  --color-bg: #0b0c0f; /* [F] page / section background */
+  --color-bg-hero: #07080a;
+  --color-bg-alt: #101216; /* alternate section band */
+  --color-bg-raised: #15171c; /* raised panels */
+  --color-line-gold: rgba(244, 182, 108, 0.32); /* gold hairline */
+  --color-gold-soft: rgba(244, 182, 108, 0.1); /* [F] hero section base */
+  --color-surface: rgba(255, 255, 255, 0.03); /* [F] feature (why-us) card */
+  --color-surface-strong: rgba(255, 255, 255, 0.04); /* [F] CTA banner */
+  --color-surface-caption: rgba(7, 8, 10, 0.72); /* [F] division card caption bar */
+  --color-surface-glass: rgba(255, 255, 255, 0.06); /* [F] outline / secondary button fill */
+  --color-surface-icon: rgba(244, 182, 108, 0.08); /* [F] 80px icon tile */
   --color-overlay-hero: linear-gradient(
     var(--grad-to-end),
     rgba(8, 11, 16, 0.85) 0%,
@@ -51,20 +55,20 @@
   /* ------------------------------------------------------------------ */
   /* Color — text                                                        */
   /* ------------------------------------------------------------------ */
-  --color-text: #ffffff; /* [F] headings, primary text */
-  --color-text-soft: #dedede; /* [F] hero subtitle, footer blurb */
-  --color-text-muted: #a8a6a6; /* [F] body / secondary text */
-  --color-text-subtle: #bfbfbf; /* [F] footer links & contact rows */
+  --color-text: #f6f3ec; /* [F] headings, primary text */
+  --color-text-soft: #e2ded5; /* [F] hero subtitle, footer blurb */
+  --color-text-muted: #a9a7a1; /* [F] body / secondary text */
+  --color-text-subtle: #bdbab3; /* [F] footer links & contact rows */
   --color-text-on-gold: #000000; /* [F] text/icon on primary CTA */
 
   /* ------------------------------------------------------------------ */
   /* Color — lines                                                       */
   /* ------------------------------------------------------------------ */
-  --color-border: #a7a7a7; /* [F] card / panel border (1px) */
-  --color-border-light: #eaeaea; /* [F] header bottom divider (0.5px) */
+  --color-border: rgba(255, 255, 255, 0.12); /* [F] card / panel border (1px) */
+  --color-border-light: rgba(255, 255, 255, 0.1); /* [F] header bottom divider (0.5px) */
   --color-border-button: #ffffff; /* [F] button border (0.5px) */
-  --color-divider: #8c8c8c; /* [F] stat dividers */
-  --color-divider-panel: #868686; /* [F] contact panel vertical divider */
+  --color-divider: rgba(255, 255, 255, 0.14); /* [F] stat dividers */
+  --color-divider-panel: rgba(255, 255, 255, 0.12); /* [F] contact panel vertical divider */
 
   /* ------------------------------------------------------------------ */
   /* Color — focus                                                       */
@@ -85,21 +89,21 @@
 
   /* Fluid sizes: max = Figma desktop value [F]; min = mobile value [D].
      Fluid range 375px → 1440px viewport. */
-  --fs-display: clamp(2.25rem, 1.81rem + 1.878vw, 3.5rem); /* 36 → 56  hero H1 */
-  --fs-h2: clamp(2rem, 1.648rem + 1.502vw, 3rem); /* 32 → 48  section title */
-  --fs-h3: clamp(1.5rem, 1.324rem + 0.751vw, 2rem); /* 24 → 32  stats, phone, footer headings */
-  --fs-lead: clamp(1.125rem, 0.905rem + 0.939vw, 1.75rem); /* 18 → 28  lead paragraphs */
-  --fs-eyebrow: clamp(1.125rem, 0.993rem + 0.563vw, 1.5rem); /* 18 → 24  eyebrow labels */
-  --fs-title: clamp(1.125rem, 1.037rem + 0.376vw, 1.375rem); /* 18 → 22  card titles */
-  --fs-nav: 1.25rem; /* [F] 20  nav links, stat labels */
-  --fs-body-lg: 1.25rem; /* [F] 20  footer contact rows, QR caption */
-  --fs-body: 1.125rem; /* [F] 18  body, buttons */
-  --fs-small: 1rem; /* [F] 16  language switch, footer blurb */
-  --fs-xs: 0.875rem; /* [D] 14  legal / meta text */
+  --fs-display: clamp(2.25rem, 1.55rem + 3vw, 4rem); /* 36 → 56  hero H1 */
+  --fs-h2: clamp(1.75rem, 1.35rem + 1.7vw, 2.75rem); /* 32 → 48  section title */
+  --fs-h3: clamp(1.25rem, 1.1rem + 0.65vw, 1.625rem); /* 24 → 32  stats, phone, footer headings */
+  --fs-lead: clamp(1.0625rem, 0.97rem + 0.4vw, 1.3125rem); /* 18 → 28  lead paragraphs */
+  --fs-eyebrow: 0.9375rem; /* 18 → 24  eyebrow labels */
+  --fs-title: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); /* 18 → 22  card titles */
+  --fs-nav: 0.9375rem; /* [F] 20  nav links, stat labels */
+  --fs-body-lg: 1.0625rem; /* [F] 20  footer contact rows, QR caption */
+  --fs-body: 1.0625rem; /* [F] 18  body, buttons */
+  --fs-small: 0.9375rem; /* [F] 16  language switch, footer blurb */
+  --fs-xs: 0.8125rem; /* [D] 14  legal / meta text */
 
-  --lh-tight: 1.2; /* [D] Figma uses "normal" (~1.5 for Poppins) on headings; 1.2 reads closer to render */
-  --lh-heading: 1.5; /* [F] "normal" line-height on 48/56px headings (72/84px boxes) */
-  --lh-body: 1.4; /* [F] */
+  --lh-tight: 1.15; /* [D] Figma uses "normal" (~1.5 for Poppins) on headings; 1.2 reads closer to render */
+  --lh-heading: 1.25; /* [F] "normal" line-height on 48/56px headings (72/84px boxes) */
+  --lh-body: 1.65; /* [F] */
 
   --tracking-normal: 0;
 
@@ -117,18 +121,18 @@
   --space-9: 5rem; /* 80 */
 
   /* Section rhythm [D, based on F 48/64/80 section paddings] */
-  --section-pad-block: clamp(3rem, 2.296rem + 3.005vw, 5rem); /* 48 → 80 */
-  --section-head-gap: clamp(2rem, 1.824rem + 0.751vw, 2.5rem); /* heading block → content */
+  --section-pad-block: clamp(3rem, 2.2rem + 3vw, 5.5rem); /* 48 → 80 */
+  --section-head-gap: clamp(1.75rem, 1.4rem + 1.2vw, 2.75rem); /* heading block → content */
 
   /* ------------------------------------------------------------------ */
   /* Layout                                                              */
   /* ------------------------------------------------------------------ */
-  --container-max: 1327px; /* [F] content width at 1440 */
-  --container-gutter: clamp(1rem, 0.098rem + 3.85vw, 3.5625rem); /* 16 → 57 [F at desktop] */
-  --header-height: 87px; /* [F] desktop */
-  --header-height-sm: 72px; /* [D] mobile/tablet */
-  --grid-gap-cards: clamp(1rem, 0.098rem + 3.85vw, 3.5625rem); /* division cards: 57px [F] */
-  --grid-gap-features: clamp(1rem, 0.714rem + 1.221vw, 1.8125rem); /* feature cards: 29px [F] */
+  --container-max: 1240px; /* [F] content width at 1440 */
+  --container-gutter: clamp(1.25rem, 0.9rem + 1.6vw, 2.5rem); /* 16 → 57 [F at desktop] */
+  --header-height: 76px; /* [F] desktop */
+  --header-height-sm: 64px; /* [D] mobile/tablet */
+  --grid-gap-cards: clamp(1rem, 0.7rem + 1.2vw, 1.75rem); /* division cards: 57px [F] */
+  --grid-gap-features: clamp(1rem, 0.7rem + 1.2vw, 1.5rem); /* feature cards: 29px [F] */
 
   /* Breakpoints (reference — CSS custom props can't be used in @media)
      sm 576 · md 768 · lg 1024 · xl 1280 · design 1440                    */
@@ -136,11 +140,11 @@
   /* ------------------------------------------------------------------ */
   /* Radius [F]                                                          */
   /* ------------------------------------------------------------------ */
-  --radius-sm: 16px; /* buttons, cards, panels, icon tiles, contact rows */
-  --radius-md: 20px; /* 40px circular icon buttons */
-  --radius-lg: 24px; /* about image, CTA banner */
-  --radius-xl: 31px; /* QR card */
-  --radius-hero: 29px; /* hero top corners */
+  --radius-sm: 12px; /* buttons, cards, panels, icon tiles, contact rows */
+  --radius-md: 14px; /* 40px circular icon buttons */
+  --radius-lg: 20px; /* about image, CTA banner */
+  --radius-xl: 24px; /* QR card */
+  --radius-hero: 0px; /* hero top corners */
   --radius-feature: 140px; /* projects image bottom-left curve */
   --radius-pill: 999px;
 
@@ -154,7 +158,7 @@
   /* ------------------------------------------------------------------ */
   /* Components [F]                                                      */
   /* ------------------------------------------------------------------ */
-  --btn-height: 59px;
+  --btn-height: 52px;
   --btn-pad: 16px;
   --btn-gap: 8px;
   --btn-icon-size: 40px; /* circular arrow badge */
@@ -171,7 +175,7 @@
   /* Effects [D] — Figma has no shadows; these are interaction states   */
   /* ------------------------------------------------------------------ */
   --shadow-glow: 0 0 0 1px rgba(244, 182, 108, 0.35), 0 12px 32px -12px rgba(244, 182, 108, 0.35);
-  --shadow-lift: 0 18px 40px -20px rgba(0, 0, 0, 0.6);
+  --shadow-lift: 0 24px 48px -24px rgba(0, 0, 0, 0.7);
   --focus-ring: 0 0 0 3px var(--color-bg), 0 0 0 5px var(--color-focus);
 
   /* ------------------------------------------------------------------ */

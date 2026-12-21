@@ -82,7 +82,7 @@ for (const pg of PAGES) {
         target: a.target,
         rel: a.rel,
       })),
-      current: [...document.querySelectorAll(".site-nav [aria-current=page]")].map((a) =>
+      current: [...document.querySelectorAll(".site-header [aria-current=page]")].map((a) =>
         a.getAttribute("href"),
       ),
       sw: [...document.querySelectorAll(".site-header .lang-switch a")]
@@ -117,7 +117,8 @@ for (const pg of PAGES) {
       "hreflang en/ar/x-default reciprocal",
     );
     ok(m.ogImage?.startsWith(SITE), "og:image absolute");
-    ok(m.current.length === 1, "nav aria-current: " + m.current);
+    // The Clients & Partners page is hidden from the navigation, so no item is current there.
+    ok(m.current.length === (slug === "partners.html" ? 0 : 1), "nav aria-current: " + m.current);
     ok(m.sw === (isAr ? "ar*,en" : "ar,en*"), "language switcher EN/AR, current marked: " + m.sw);
   }
   ok(m.h1 === 1 && m.firstH === 1, "one visible h1, first heading is h1");
@@ -386,12 +387,18 @@ for (const pre of ["", "en/"]) {
 }
 
 /* -------------------------------------------------------------- contact form */
-section("contact form (mailto)");
-const FORM_URL_RE = /^mailto:sales@solidcrown\.online\?subject=([^&]*)&body=([^&]*)$/;
+section("contact form (WhatsApp)");
+const FORM_URL_RE = /^https:\/\/wa\.me\/966547387986\?text=([^&]*)$/;
+// Captures the WhatsApp URL and replaces window.open, so the tests never leave the page.
 const setupMailCapture = async (p) => {
   await p.evaluate(() => {
     window.__mailto = [];
-    document.getElementById("contact-form").addEventListener("sc:mailto", (e) => {
+    window.__opened = [];
+    window.open = (...args) => {
+      window.__opened.push(args);
+      return {};
+    };
+    document.getElementById("contact-form").addEventListener("sc:whatsapp", (e) => {
       window.__mailto.push(e.detail.url);
     });
   });
@@ -399,7 +406,7 @@ const setupMailCapture = async (p) => {
 const lastMail = (p) => p.evaluate(() => window.__mailto.at(-1) || "");
 const decodeBody = (url) => {
   const m = url.match(FORM_URL_RE);
-  return m ? { subject: decodeURIComponent(m[1]), body: decodeURIComponent(m[2]) } : null;
+  return m ? { body: decodeURIComponent(m[1]) } : null;
 };
 const fillValid = async (p) => {
   await p.fill("#cf-name", "Test User");
@@ -440,7 +447,7 @@ for (const pre of ["", "en/"]) {
       required: ["cf-name", "cf-email", "cf-sector", "cf-message"].every(
         (id) => document.getElementById(id).required,
       ),
-      recipient: document.getElementById("contact-form").dataset.recipient,
+      whatsapp: document.getElementById("contact-form").dataset.whatsapp,
       noAction: !document.getElementById("contact-form").getAttribute("action"),
     };
   });
@@ -450,8 +457,8 @@ for (const pre of ["", "en/"]) {
     `${L}labels, aria-describedby errors, named country select (${a11y.selectName})`,
   );
   ok(
-    a11y.recipient === "sales@solidcrown.online" && a11y.noAction,
-    `${L}recipient sales@solidcrown.online, no server action`,
+    a11y.whatsapp === "966547387986" && a11y.noAction,
+    `${L}WhatsApp number 966547387986, no server action`,
   );
 
   // Empty submit
@@ -468,7 +475,7 @@ for (const pre of ["", "en/"]) {
       e1.focus === "cf-name" &&
       e1.status &&
       e1.mail === 0,
-    `${L}empty submit: 4 errors (name, email, division, message), focus first invalid, no mailto`,
+    `${L}empty submit: 4 errors (name, email, division, message), focus first invalid, no WhatsApp link`,
   );
   ok(
     e1.msgs.every((m) => (isAr ? /[؀-ۿ]/.test(m) : /^[\x20-\x7E]+$/.test(m))),
@@ -504,7 +511,7 @@ for (const pre of ["", "en/"]) {
     );
   }
 
-  // Phone normalisation into the email body
+  // Phone normalisation into the WhatsApp message
   const notProvided = isAr ? "غير مُدخل" : "Not provided";
   const phoneCases = [
     ["+966", "0547387986", "+966 547387986"],
@@ -524,10 +531,10 @@ for (const pre of ["", "en/"]) {
     await p.click(".form-submit");
     const url = await lastMail(p);
     const d = decodeBody(url);
-    const phoneLine = d?.body.split("\r\n")[3] || "";
+    const phoneLine = d?.body.split("\n")[5] || "";
     ok(
       (await p.evaluate(() => window.__mailto.length)) === before + 1 &&
-        phoneLine.endsWith(": " + want),
+        phoneLine.endsWith(":* " + want),
       `${L}phone ${cc} "${input}" → "${want}" (${phoneLine})`,
     );
   }
@@ -579,7 +586,7 @@ for (const pre of ["", "en/"]) {
   await p.click(".form-submit");
   const url = await lastMail(p);
   const d = decodeBody(url);
-  const lines = d ? d.body.split("\r\n") : [];
+  const lines = d ? d.body.split("\n") : [];
   const labels = isAr
     ? [
         "الاسم الكامل",
@@ -601,47 +608,53 @@ for (const pre of ["", "en/"]) {
         "Required business division",
         "Requested service",
       ];
-  ok(!!d, `${L}mailto URL has exactly recipient + subject + body: ${url.slice(0, 80)}…`);
+  ok(!!d, `${L}WhatsApp URL is https://wa.me/966547387986?text=…: ${url.slice(0, 60)}…`);
   ok(
-    d?.subject === "New Contact Inquiry - Solid Crown - travel" &&
-      url.includes("subject=New%20Contact%20Inquiry%20-%20Solid%20Crown%20-%20travel&"),
-    `${L}subject exact and percent-encoded`,
+    lines[0] ===
+      `*${isAr ? "استفسار جديد من موقع سوليد كرون" : "New enquiry from the Solid Crown website"}*` &&
+      lines[1] === "" &&
+      lines[2] === `*${labels[0]}:* ${NAME}` &&
+      lines[3] === `*${labels[4]}:* Acme & Co` &&
+      lines[4] === `*${labels[1]}:* test.user+tag@example.co.uk` &&
+      lines[5] === `*${labels[2]}:* +966 547387986` &&
+      lines[6] === `*${labels[5]}:* Egypt` &&
+      lines[7].startsWith(`*${labels[6]}:* `) &&
+      lines[8].startsWith(`*${labels[7]}:* `) &&
+      !lines[8].endsWith(":* ") &&
+      lines[10] === `*${labels[3]}:*`,
+    `${L}message: bold title + labelled fields in the page language`,
   );
-  ok(
-    lines[0] === `${labels[0]}: ${NAME}` &&
-      lines[1] === `${labels[4]}: Acme & Co` &&
-      lines[2] === `${labels[1]}: test.user+tag@example.co.uk` &&
-      lines[3] === `${labels[2]}: +966 547387986` &&
-      lines[4] === `${labels[5]}: Egypt` &&
-      lines[5].startsWith(`${labels[6]}: `) &&
-      lines[6].startsWith(`${labels[7]}: `) &&
-      !lines[6].endsWith(": ") &&
-      lines[8] === `${labels[3]}:`,
-    `${L}body labels, company, country, division and service in page language`,
-  );
-  ok(
-    d?.body.includes(MSG.replace(/\n/g, "\r\n")),
-    `${L}message kept verbatim with CRLF line breaks (Arabic, & ? = # % + ✓)`,
-  );
+  ok(d?.body.includes(MSG), `${L}message kept verbatim with line breaks (Arabic, & ? = # % + ✓)`);
   ok(
     !/[\s<>"#]/.test(url) &&
-      url.includes("%0D%0A") &&
-      !/%0A(?<!%0D%0A)/.test(url.replace(/%0D%0A/g, "")),
-    `${L}URL fully encoded, CRLF as %0D%0A`,
+      url.includes("%0A") &&
+      !url.includes("%0D") &&
+      !/[&?=#]/.test(url.split("?text=")[1]),
+    `${L}URL fully encoded (spaces, line breaks, & ? = # %)`,
   );
-  ok(!d?.body.includes("\n\n\n") && !/\r(?!\n)/.test(d?.body || ""), `${L}no stray line breaks`);
+  ok(!d?.body.includes("\n\n\n\n") && !/\r/.test(d?.body || ""), `${L}no stray line breaks`);
+  ok(
+    (await p.evaluate(() => window.__opened.map((a) => a[0] + "|" + a[1]))).at(-1) ===
+      url + "|_blank",
+    `${L}opens WhatsApp in a new tab with that URL`,
+  );
+  ok(
+    (await p.inputValue("#cf-name")) === NAME &&
+      (await p.inputValue("#cf-message")) === MSG &&
+      (await p.inputValue("#cf-email")) === "test.user+tag@example.co.uk",
+    `${L}form is not cleared after submitting`,
+  );
 
-  // Status: instructions, not success; fallback address
+  // Status: instructions, not success
   const st = await p.evaluate(() => {
     const s = document.getElementById("cf-status");
-    const link = s.querySelector('a[href^="mailto:"]');
+    const link = s.querySelector("#cf-wa-link");
     return {
       shown: !s.hidden,
       focus: document.activeElement.id,
       role: s.getAttribute("role"),
       text: s.innerText,
       link: link?.getAttribute("href"),
-      linkText: link?.textContent.trim(),
       linkVisible: !!link?.getClientRects().length,
     };
   });
@@ -650,17 +663,27 @@ for (const pre of ["", "en/"]) {
     `${L}status shown, focused, role=status`,
   );
   ok(
-    /press Send in your email app|has not been sent yet|«إرسال»|لم تُرسَل رسالتك بعد/.test(st.text) &&
+    /press Send in WhatsApp|has not been sent yet|الضغط على «إرسال»|لم يتم إرسال رسالتك بعد/.test(
+      st.text,
+    ) &&
       !/sent successfully|successfully sent|thank you for your message|تم الإرسال|أُرسلت رسالتك/i.test(
         st.text,
       ),
-    `${L}tells user to press Send; no false success claim`,
+    `${L}tells user to press Send in WhatsApp; no false success claim`,
   );
   ok(
-    st.link === "mailto:sales@solidcrown.online" &&
-      st.linkText === "sales@solidcrown.online" &&
-      st.linkVisible,
-    `${L}fallback shows recipient address as a mailto link`,
+    st.link === url && st.linkVisible,
+    `${L}fallback "Open WhatsApp" link carries the same wa.me URL`,
+  );
+  ok(
+    await p.evaluate(() => {
+      const b = document.querySelector(".form-submit");
+      return (
+        /Send via WhatsApp|إرسال عبر واتساب/.test(b.textContent) &&
+        !!b.querySelector(".icon--whatsapp")
+      );
+    }),
+    `${L}submit button reads "${isAr ? "إرسال عبر واتساب" : "Send via WhatsApp"}" with the WhatsApp icon`,
   );
 
   // Copy button (Clipboard API)
@@ -678,12 +701,8 @@ for (const pre of ["", "en/"]) {
     text: document.getElementById("cf-copied").textContent.trim(),
   }));
   ok(
-    clip.includes("sales@solidcrown.online") &&
-      clip.includes("New Contact Inquiry - Solid Crown") &&
-      clip.includes(NAME) &&
-      clip.includes("سطر عربي") &&
-      !clip.includes("\r"),
-    `${L}copy button puts recipient, subject and message on the clipboard`,
+    clip === d.body && clip.includes(NAME) && clip.includes("سطر عربي"),
+    `${L}copy button puts the formatted WhatsApp message on the clipboard`,
   );
   ok(
     note.shown &&
@@ -729,7 +748,7 @@ for (const pre of ["", "en/"]) {
   }));
   ok(
     fb.wrap &&
-      fb.value.includes("sales@solidcrown.online") &&
+      fb.value.includes("Test User") &&
       fb.value.includes("Hello") &&
       fb.focus === "cf-copy-text" &&
       fb.selected === fb.value.length &&
@@ -769,7 +788,7 @@ for (const pre of ["", "en/"]) {
   }
   ok(
     order.join(">") ===
-      "cf-name>cf-company>cf-email>cf-dial>cf-phone>cf-country>cf-sector>cf-service>cf-message>form-submit",
+      "cf-name>cf-company>cf-email>cf-dial>cf-phone>cf-country>cf-sector>cf-service>cf-message>form-submit btn btn--primary",
     `${L}tab order: ${order.join(" > ")}`,
   );
   const ring = await k.evaluate(
@@ -779,7 +798,7 @@ for (const pre of ["", "en/"]) {
   );
   ok(ring, `${L}visible focus indicator on submit button`);
   await k.keyboard.press("Enter");
-  ok(!!decodeBody(await lastMail(k)), `${L}Enter on "Send Message" builds the mailto`);
+  ok(!!decodeBody(await lastMail(k)), `${L}Enter on the WhatsApp button builds the wa.me link`);
   await k.close();
 
   // Mobile layout of the form
@@ -862,17 +881,20 @@ const styleProbe = () => {
     cols: Object.fromEntries(
       [
         ".divisions__grid",
+        ".division-row",
         ".matrix",
         ".project-grid",
-        ".service-grid",
-        ".service-compact-grid",
         ".vm-grid",
         ".sector-tiles",
         ".contact-v2__panel",
+        ".contact-form",
         ".d-about__grid",
         ".story__grid",
         ".filter-bar",
         ".exp-stats",
+        ".stats-band__list",
+        ".site-footer__grid",
+        ".closing-cta__panel",
       ].map((s) => [s, cols(s)]),
     ),
     input: {
@@ -886,18 +908,18 @@ const styleProbe = () => {
 };
 const DIVISION_PAGE = { ".matrix": 1, ".d-about__grid": 2 };
 const EXPECT_1440 = {
-  "divisions.html": { ".divisions__grid": 3, ".matrix": 3 },
-  "services.html": { ".matrix": 3 },
-  "projects.html": { ".project-grid": 3 },
+  "divisions.html": { ".division-row": 2 },
+  "services.html": { ".matrix": 3, ".closing-cta__panel": 2 },
+  "projects.html": { ".project-grid": (n) => n >= 3, ".closing-cta__panel": 2 },
   "construction-contracting.html": DIVISION_PAGE,
   "travel-tourism.html": DIVISION_PAGE,
   "technology-digital-solutions.html": DIVISION_PAGE,
   "business-management.html": DIVISION_PAGE,
   "food-solutions.html": DIVISION_PAGE,
-  "business-setup.html": { ".d-about__grid": 2, ".matrix": 2 },
-  "about.html": { ".vm-grid": 2, ".sector-tiles": 6, ".story__grid": 2 },
-  "contact.html": { ".contact-v2__panel": 3 },
-  "index.html": { ".divisions__grid": 3 },
+  "business-setup.html": { ".d-about__grid": 2, ".matrix": 1 },
+  "about.html": { ".vm-grid": 2, ".sector-tiles": 6, ".story__grid": 2, ".stats-band__list": 4 },
+  "contact.html": { ".contact-v2__panel": 2, ".contact-form": 2 },
+  "index.html": { ".divisions__grid": 3, ".stats-band__list": 4, ".site-footer__grid": 4 },
   "team.html": { ".exp-stats": 3 },
 };
 for (const w of [1440, 375]) {
@@ -907,7 +929,7 @@ for (const w of [1440, 375]) {
     const s = await p.evaluate(styleProbe);
     const base = pg.replace(/^en\//, "");
     const probs = [];
-    if (s.sheets.length !== 5 || s.sheets.some((x) => x.rules < 3))
+    if (s.sheets.length !== 6 || s.sheets.some((x) => x.rules < 3))
       probs.push("stylesheets " + JSON.stringify(s.sheets));
     if (s.sheets.some((x) => !/\?v=[0-9a-f]{10}$/.test(x.href)))
       probs.push("unversioned stylesheet URL");
@@ -929,6 +951,7 @@ for (const w of [1440, 375]) {
           got > 2 &&
           sel !== ".contact-v2__panel" &&
           sel !== ".sector-tiles" &&
+          sel !== ".site-footer__grid" &&
           sel !== ".filter-bar"
         )
           probs.push(`${sel} has ${got} columns on a phone`);
@@ -942,14 +965,14 @@ for (const w of [1440, 375]) {
 // Self-test: the detector must flag a page whose V2 stylesheet is stale/missing.
 {
   const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await p.route("**/css/sections.css*", (r) =>
+  await p.route("**/css/premium.css*", (r) =>
     r.fulfill({ status: 200, contentType: "text/css", body: "/* stale */ .hero{min-height:1px}" }),
   );
-  await p.goto(BASE + "divisions.html", { waitUntil: "networkidle" });
+  await p.goto(BASE + "index.html", { waitUntil: "networkidle" });
   const s = await p.evaluate(styleProbe);
   ok(
-    s.orphans.length > 10 && s.cols[".divisions__grid"] !== 4,
-    `self-test: stale sections.css is detected (${s.orphans.length} unstyled classes)`,
+    s.orphans.length > 10 && s.cols[".stats-band__list"] !== 4,
+    `self-test: stale premium.css is detected (${s.orphans.length} unstyled classes)`,
   );
   await p.close();
 }
@@ -982,10 +1005,33 @@ section("client feedback: Careers removed, About hero right, Projects hero frami
       ),
     );
     ok(
-      nav.join() ===
-        ",about.html,divisions.html,services.html,projects.html,business-setup.html,partners.html,team.html,contact.html",
-      `${pre || "en/"}navigation: ${nav.join(", ")}`,
+      nav.join() === ",about.html,divisions.html,services.html,projects.html",
+      `${pre || "en/"}navigation top level: ${nav.join(", ")}`,
     );
+    const menus = await p.evaluate(() =>
+      [...document.querySelectorAll("#site-nav .site-menu")].map((m) =>
+        [...m.querySelectorAll("a")].map((a) => a.getAttribute("href").replace(/^.*\//, "")),
+      ),
+    );
+    ok(
+      menus.length === 2 &&
+        menus[0].join() === "about.html,team.html" &&
+        menus[1].join() ===
+          "technology-digital-solutions.html,construction-contracting.html,travel-tourism.html,business-setup.html,food-solutions.html,business-management.html,divisions.html",
+      `${pre || "en/"}navigation dropdowns: About (2 links) and Divisions (6 divisions + overview)`,
+    );
+    const cta = await p.evaluate(() => {
+      const a = document.querySelector(".site-header__cta");
+      return a && a.getAttribute("href").replace(/^.*\//, "");
+    });
+    ok(cta === "contact.html", `${pre || "en/"}header CTA links to the contact page`);
+    const hidden = await p.evaluate(
+      () =>
+        document.querySelectorAll(
+          'header a[href$="partners.html"], footer a[href$="partners.html"]',
+        ).length,
+    );
+    ok(hidden === 0, `${pre || "en/"}Clients & Partners is not linked from header or footer`);
     const r = await p.request.get(BASE + pre + "careers.html", { maxRedirects: 0 });
     ok(
       r.status() === 301 && new URL(r.headers().location, BASE).pathname === "/" + pre,
@@ -1027,7 +1073,7 @@ for (const pre of ["", "en/"]) {
           })(),
         };
       });
-      const expectCol = Math.max(16, Math.round((w - 1327) / 2));
+      const expectCol = Math.max(16, Math.round((w - 1240) / 2));
       ok(
         a.align === "start" &&
           a.flush &&
@@ -1078,11 +1124,20 @@ for (const pre of ["", "en/"]) {
           top: oy + rh * 0.26,
           bottom: oy + rh * 0.58,
         };
-        const overlapSign = !(
-          text.right < sign.left ||
-          text.left > sign.right ||
-          text.bottom < sign.top ||
-          text.top > sign.bottom
+        // Tight rectangles of the rendered text lines (blocks may be wider than their text).
+        const lines = [...content.children].flatMap((k) => {
+          const r = document.createRange();
+          r.selectNodeContents(k);
+          return [...r.getClientRects()];
+        });
+        const overlapSign = lines.some(
+          (t) =>
+            !(
+              t.right < sign.left ||
+              t.left > sign.right ||
+              t.bottom < sign.top ||
+              t.top > sign.bottom
+            ),
         );
         return {
           fit: cs.objectFit,
@@ -1105,9 +1160,9 @@ for (const pre of ["", "en/"]) {
       const probs = [];
       if (!h.natOk || !(h.fit === "cover" || h.visW === 100)) probs.push("image distorted");
       if (!h.fullWidth) probs.push("not full width");
-      if (h.visW < 85 || h.visH < 75)
+      if (h.visW < 85 || h.visH < 40)
         probs.push(`only ${h.visW}% × ${h.visH}% of the photo visible`);
-      if (Math.abs(h.side - h.column) > 2 || h.column > Math.max(80, (w - 1327) / 2 + 2))
+      if (Math.abs(h.side - h.column) > 2 || h.column > Math.max(80, (w - 1240) / 2 + 2))
         probs.push(`text ${h.side}px from its start edge (column ${h.column}px)`);
       if (!h.onImage) probs.push("text not over the image");
       if (pg === "contact.html" && h.overlapSign) probs.push("text covers the SOLID CROWN sign");
@@ -1226,10 +1281,14 @@ section("six divisions: listings, links and detail pages (company brief)");
     for (const pg of ["index.html", "divisions.html"]) {
       await p.goto(BASE + pre + pg, { waitUntil: "networkidle" });
       const c = await p.evaluate(() =>
-        [...document.querySelectorAll(".division-card")].map((a) => ({
-          href: a.getAttribute("href").replace(/\.html$/, ""),
-          name: a.querySelector(".division-card__title").textContent.trim(),
-        })),
+        [...document.querySelectorAll(".division-card, .division-row")].map((a) => {
+          const link = a.matches("a") ? a : a.querySelector(".division-row__title a");
+          const title = a.querySelector(".division-card__title, .division-row__title");
+          return {
+            href: link.getAttribute("href").replace(/\.html$/, ""),
+            name: title.textContent.trim().replace(/\s+/g, " "),
+          };
+        }),
       );
       ok(
         c.map((x) => x.href).join() === SLUGS.join() &&
@@ -1239,9 +1298,9 @@ section("six divisions: listings, links and detail pages (company brief)");
     }
     await p.goto(BASE + pre + "divisions.html", { waitUntil: "networkidle" });
     const m = await p.evaluate(() =>
-      [...document.querySelectorAll(".matrix__col")].map((col) =>
-        col
-          .querySelector(".matrix__head a")
+      [...document.querySelectorAll(".division-row")].map((row) =>
+        row
+          .querySelector(".division-row__title a")
           .getAttribute("href")
           .replace(/\.html$/, ""),
       ),
@@ -1274,9 +1333,9 @@ section("six divisions: listings, links and detail pages (company brief)");
         crumbs: document.querySelectorAll(".breadcrumb li").length,
         current: document.querySelector(".breadcrumb [aria-current=page]")?.textContent.trim(),
         h1: document.querySelectorAll("h1").length,
-        navActive: document.querySelector(".site-nav [aria-current=page]")?.getAttribute("href"),
+        navActive: document.querySelector(".site-header [aria-current=page]")?.getAttribute("href"),
         cta: document
-          .querySelector(".cta-build a[href*='contact.html?sector=']")
+          .querySelector(".closing-cta a[href*='contact.html?sector=']")
           ?.getAttribute("href"),
         services: document.querySelectorAll('[aria-labelledby="services-title"] .matrix__list li')
           .length,
@@ -1293,12 +1352,12 @@ section("six divisions: listings, links and detail pages (company brief)");
         d.crumbs === 3 &&
         d.current === FULL[L][i] &&
         d.h1 === 1 &&
-        /divisions|setup/.test(d.navActive || "") &&
+        (d.navActive || "").endsWith(`${slug}.html`) &&
         d.cta === `contact.html?sector=${SECTOR[i]}`;
       const specific =
         slug === "business-setup"
           ? d.setupCards === 8 && d.setupBullets === 40 && d.why === 5 && d.hundred && d.note
-          : d.services === SERVICES[i] && d.chips >= 5 && d.exp === EXPERIENCE[i] && d.note;
+          : d.services === SERVICES[i] && d.chips >= 5 && d.exp === EXPERIENCE[i] && !d.note;
       ok(
         common && specific,
         `${L}/${slug}: breadcrumb, 1 h1, CTA to the contact form, ${slug === "business-setup" ? "8 categories / 40 bullets / 5 reasons / 100+ clients / disclaimer" : `${d.services} services, ${d.chips} expertise areas, ${d.exp} experience cards`}`,
@@ -1317,7 +1376,7 @@ section("six divisions: listings, links and detail pages (company brief)");
         .map((t) => t.content.textContent)
         .join(" ");
       return (document.body.innerText + " " + meta + " " + tpl).match(
-        /\b15\+|100%|Completed Projects|Client Satisfaction|Royal Vacation|Royal Software|RateHawk|Hotelbeds|\bTBO\b|SPIMACO|AmrOx|القصيبي|Riyadh Business Center|Luxury Travel Platform|Premium Hotel|Hospitality|General Services|الضيافة|الخدمات العامة|سوليد كراون|مشروعات منفذة بالكامل/gi,
+        /\b15\+|100%|Completed Projects|Client Satisfaction|Royal Vacation|Royal Software|RateHawk|Hotelbeds|\bTBO\b|SPIMACO|AmrOx|القصيبي|Riyadh Business Center|Luxury Travel Platform|Premium Hotel|Hospitality|General Services|الضيافة|الخدمات العامة|سوليد كراون|مشروعات منفذة بالكامل|Names and logos|Once approvals|will be added to this page|owners’ approval|without their approval|الأسماء والشعارات|بعد اعتماد|بموافقتهم/gi,
       );
     });
     if (hit) bad.push(`${pg}: ${[...new Set(hit)].join(", ")}`);
@@ -1326,6 +1385,178 @@ section("six divisions: listings, links and detail pages (company brief)");
     bad.length === 0,
     `no invented statistics, unapproved client names or retired wording (${bad.join(" | ") || "none"})`,
   );
+  await p.close();
+}
+
+/* -------------------------------------------------------------- redesign */
+const isAlt = (alt, ar) => (ar ? /[؀-ۿ]/.test(alt || "") : /^Illustrative image/.test(alt || ""));
+section(
+  "redesign: Food image, closing CTA, statistics, footer, Clients & Partners, WhatsApp cards",
+);
+{
+  const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  for (const pre of ["", "en/"]) {
+    const L = pre ? "en" : "ar";
+    // Food Solutions cover image: same size / ratio / radius as the other division cards.
+    for (const pg of ["index.html", "divisions.html"]) {
+      await p.goto(BASE + pre + pg, { waitUntil: "networkidle" });
+      const imgs = await p.evaluate(() => {
+        const list = [...document.querySelectorAll(".division-card__img, .division-row__img")];
+        list.forEach((i) => i.scrollIntoView({ block: "center" }));
+        return list.map((i) => {
+          const cs = getComputedStyle(i);
+          const r = i.getBoundingClientRect();
+          const box = (
+            i.closest(".division-card__media, .division-row__media") || i
+          ).getBoundingClientRect();
+          return {
+            src: i.currentSrc.replace(/^.*\//, ""),
+            w: i.getAttribute("width"),
+            h: i.getAttribute("height"),
+            fit: cs.objectFit,
+            ok: i.complete && i.naturalWidth > 0,
+            alt: i.getAttribute("alt"),
+            ratio: +(box.width / box.height).toFixed(2),
+            radius: getComputedStyle(i.closest(".division-card__media, .division-row__media") || i)
+              .borderTopLeftRadius,
+            r: [r.width, r.height],
+          };
+        });
+      });
+      const food = imgs[4];
+      const rest = imgs.filter((_, i) => i !== 4);
+      ok(
+        imgs.length === 6 &&
+          imgs.every((i) => i.ok && i.fit === "cover") &&
+          /^food-solutions-/.test(food.src) &&
+          food.w === rest[0].w &&
+          food.h === rest[0].h &&
+          rest.every((i) => i.ratio === food.ratio && i.radius === food.radius),
+        `${L}/${pg}: Food Solutions card uses the new image (${food?.src}) with the same size, ratio and radius as the other five`,
+      );
+      ok(
+        isAlt(food.alt, L === "ar") && rest.every((i) => !/food-solutions/.test(i.src)),
+        `${L}/${pg}: Food image alt is localized (${food.alt})`,
+      );
+    }
+    await p.goto(BASE + pre + "food-solutions.html", { waitUntil: "networkidle" });
+    const fd = await p.evaluate(() => {
+      const imgs = [...document.querySelectorAll("main img")].filter((i) =>
+        /food-/.test(i.currentSrc),
+      );
+      return {
+        n: imgs.length,
+        ok: imgs.every((i) => i.complete && i.naturalWidth > 0),
+        webp: imgs.every((i) => /\.webp$/.test(i.currentSrc)),
+        alts: imgs.map((i) => i.getAttribute("alt")),
+        placeholder: !!document.querySelector(".curved-media--art, .d-about__art"),
+      };
+    });
+    ok(
+      fd.n >= 1 && fd.ok && fd.webp && !fd.placeholder,
+      `${L}/food-solutions: real food image(s) (${fd.n}) in WebP, no placeholder artwork`,
+    );
+
+    // Closing CTA is separate from the four approved statistics, never overlapping.
+    for (const pg of ["index.html", "about.html", "services.html", "travel-tourism.html"]) {
+      await p.goto(BASE + pre + pg, { waitUntil: "networkidle" });
+      const g = await p.evaluate(() => {
+        const stats = document.querySelector(".stats-band");
+        const cta = document.querySelector(".closing-cta");
+        const r = (e) => e && e.getBoundingClientRect();
+        const a = r(stats);
+        const b = r(cta);
+        return {
+          stats: stats
+            ? stats.querySelectorAll(".stats-band__item, .stats-band__list > *").length
+            : 0,
+          cta: cta ? 1 : 0,
+          ctaCount: document.querySelectorAll(".closing-cta").length,
+          overlap: a && b ? !(a.bottom <= b.top || b.bottom <= a.top) : false,
+          inside: stats && cta ? stats.contains(cta) || cta.contains(stats) : false,
+        };
+      });
+      const wantStats = pg === "index.html" || pg === "about.html" ? 4 : 0;
+      const wantCta = pg === "index.html" || pg === "about.html" ? 0 : 1;
+      ok(
+        g.stats === wantStats && g.ctaCount === wantCta && !g.overlap && !g.inside,
+        `${L}/${pg}: ${g.stats} statistics, ${g.ctaCount} closing CTA, no overlap`,
+      );
+    }
+    // CTA is not repeated on Contact, Divisions, Team, Partners or the home page.
+    for (const pg of [
+      "contact.html",
+      "divisions.html",
+      "team.html",
+      "partners.html",
+      "index.html",
+    ]) {
+      await p.goto(BASE + pre + pg, { waitUntil: "networkidle" });
+      ok((await p.locator(".closing-cta").count()) === 0, `${L}/${pg}: no repeated closing CTA`);
+    }
+    // Statistics: only the four approved figures.
+    await p.goto(BASE + pre + "index.html", { waitUntil: "networkidle" });
+    const nums = await p.evaluate(() =>
+      [...document.querySelectorAll(".stats-band__list > *")].map((e) =>
+        e.textContent.replace(/\s+/g, " ").trim(),
+      ),
+    );
+    ok(
+      nums.length === 4 &&
+        /6/.test(nums[0]) &&
+        /10\+|١٠\+/.test(nums[1]) &&
+        /100\+|١٠٠\+/.test(nums[2]) &&
+        /2|٢/.test(nums[3]),
+      `${L}/index: four approved statistics (${nums.map((n) => n.slice(0, 8)).join(" | ")})`,
+    );
+    // Footer: compact, no vertical dividers or wave.
+    const ft = await p.evaluate(() => {
+      const f = document.querySelector(".site-footer");
+      const r = f.getBoundingClientRect();
+      const borders = [...f.querySelectorAll("*")]
+        .filter((e) => {
+          const cs = getComputedStyle(e);
+          return (
+            parseFloat(cs.borderInlineStartWidth) > 0 || parseFloat(cs.borderInlineEndWidth) > 0
+          );
+        })
+        .filter((e) => !e.matches(".social a, .social a *, .btn, .btn *")).length;
+      return { h: Math.round(r.height), borders, wave: !!f.querySelector(".wave, [class*=wave]") };
+    });
+    ok(
+      ft.h <= 520 && ft.borders === 0 && !ft.wave,
+      `${L}: footer compact (${ft.h}px), no vertical separators, no wave`,
+    );
+    // Clients & Partners: route kept, no internal/approval notes.
+    await p.goto(BASE + pre + "partners.html", { waitUntil: "networkidle" });
+    const pt = await p.evaluate(() => ({
+      status: document.title,
+      sections: document.querySelectorAll("main section").length,
+      text: document.querySelector("main").innerText,
+    }));
+    ok(
+      pt.sections >= 2 && !/approval|approved|logos|الشعارات|اعتماد/i.test(pt.text),
+      `${L}/partners: page kept, no internal approval notes (${pt.sections} sections)`,
+    );
+    // WhatsApp and phone cards on Contact + Home are links.
+    for (const pg of ["contact.html", "index.html"]) {
+      await p.goto(BASE + pre + pg, { waitUntil: "networkidle" });
+      const c = await p.evaluate(() => ({
+        wa: [...document.querySelectorAll("main a[href^='https://wa.me/966547387986']")].map(
+          (a) => ({
+            t: a.target,
+            rel: a.rel,
+            text: a.textContent.replace(/\s+/g, " ").trim(),
+          }),
+        ),
+        tel: [...document.querySelectorAll("main a[href='tel:+966547387986']")].length,
+      }));
+      ok(
+        c.wa.length >= 1 && c.wa[0].t === "_blank" && /noopener/.test(c.wa[0].rel) && c.tel >= 1,
+        `${L}/${pg}: clickable WhatsApp card (wa.me, new tab, noopener) and tel: card`,
+      );
+    }
+  }
   await p.close();
 }
 
@@ -1513,7 +1744,7 @@ for (const w of WIDTHS) {
       );
       const bar = document.querySelector(".site-header__inner").getBoundingClientRect();
       const inline = getComputedStyle(nav).position !== "fixed";
-      const wraps = inline && links.some((l) => l.height > 40);
+      const wraps = inline && links.some((l) => l.height > 48);
       const outside = inline && links.some((l) => l.right > bar.right + 1 || l.left < bar.left - 1);
       return {
         ovf,

@@ -54,41 +54,78 @@
     },
   ];
 
-  /** Footer "Quick Links" column — the four links shown in Figma. */
-  const FOOTER_LINKS = ["home", "about", "divisions", "services", "setup"];
+  /** Every page of the site, by id. */
+  const PAGES = {
+    home: "index.html",
+    about: "about.html",
+    team: "team.html",
+    partners: "partners.html",
+    divisions: "divisions.html",
+    technology: "technology-digital-solutions.html",
+    construction: "construction-contracting.html",
+    travel: "travel-tourism.html",
+    setup: "business-setup.html",
+    food: "food-solutions.html",
+    operations: "business-management.html",
+    services: "services.html",
+    projects: "projects.html",
+    contact: "contact.html",
+  };
 
-  const NAV = [
-    { id: "home", href: "index.html" },
-    { id: "about", href: "about.html" },
-    { id: "divisions", href: "divisions.html" },
-    { id: "services", href: "services.html" },
-    { id: "projects", href: "projects.html" },
-    { id: "setup", href: "business-setup.html" },
-    { id: "partners", href: "partners.html" },
-    { id: "team", href: "team.html" },
-    { id: "contact", href: "contact.html" },
+  /**
+   * Main navigation: five entries plus the Contact button. Related pages sit in
+   * dropdowns. "Clients & Partners" is not linked until approved client information is
+   * published; its URL keeps working.
+   */
+  const MENU = [
+    { id: "home" },
+    { id: "about", children: ["about", "team"] },
+    {
+      id: "divisions",
+      all: "divisions",
+      children: ["technology", "construction", "travel", "setup", "food", "operations"],
+    },
+    { id: "services" },
+    { id: "projects" },
   ];
+  const FOOTER_COMPANY = ["home", "about", "services", "projects", "team", "contact"];
+  const FOOTER_DIVISIONS = ["technology", "construction", "travel", "setup", "food", "operations"];
 
   /** Interface strings for the shared header/footer (page content is static HTML). */
   const STRINGS = {
     en: {
       nav: {
         home: "Home",
-        about: "About Us",
+        about: "About",
         divisions: "Divisions",
         services: "Services",
         projects: "Projects",
-        setup: "Business Setup",
-        partners: "Clients & Partners",
+        contact: "Contact Us",
+      },
+      page: {
+        home: "Home",
+        about: "About Us",
         team: "Our Team",
+        partners: "Clients & Partners",
+        divisions: "All business divisions",
+        technology: "Technology & Digital Transformation",
+        construction: "Construction & Real Estate",
+        travel: "Travel, Tourism & Event Management",
+        setup: "Business Setup & Corporate Services",
+        food: "Food Solutions",
+        operations: "Business & Operational Management",
+        services: "Services",
+        projects: "Projects & Experience",
         contact: "Contact Us",
       },
       mainNav: "Main",
-      moreNav: "More pages",
-      getInTouch: "Get In Touch",
-      quickLinks: "Quick Links",
+      submenu: (n) => `${n} submenu`,
+      company: "Company",
+      divisionsTitle: "Business Divisions",
+      contactTitle: "Contact",
       followUs: "Follow Us",
       tagline: SITE.tagline,
+      slogan: "Built on Trust. Driven by Innovation.",
       city: SITE.city,
       whatsapp: "WhatsApp",
       newTab: " (opens in a new tab)",
@@ -113,18 +150,33 @@
         divisions: "قطاعات الأعمال",
         services: "الخدمات",
         projects: "المشروعات",
-        setup: "تأسيس الشركات",
-        partners: "العملاء والشركاء",
+        contact: "تواصل معنا",
+      },
+      page: {
+        home: "الرئيسية",
+        about: "من نحن",
         team: "فريق العمل",
+        partners: "العملاء والشركاء",
+        divisions: "جميع قطاعات الأعمال",
+        technology: "التكنولوجيا والتحول الرقمي",
+        construction: "المقاولات والعقارات",
+        travel: "السياحة والسفر وإدارة الفعاليات",
+        setup: "تأسيس الشركات والخدمات المؤسسية",
+        food: "الحلول الغذائية",
+        operations: "حلول الأعمال والإدارة التشغيلية",
+        services: "الخدمات",
+        projects: "المشروعات وسابقة الأعمال",
         contact: "تواصل معنا",
       },
       mainNav: "القائمة الرئيسية",
-      moreNav: "صفحات أخرى",
-      getInTouch: "تواصل معنا",
-      quickLinks: "روابط سريعة",
+      submenu: (n) => `القائمة الفرعية: ${n}`,
+      company: "الشركة",
+      divisionsTitle: "قطاعات الأعمال",
+      contactTitle: "تواصل معنا",
       followUs: "تابعنا",
       tagline:
         "حلول أعمال متكاملة في التكنولوجيا والمقاولات والسياحة وتأسيس الشركات والحلول الغذائية والإدارة التشغيلية.",
+      slogan: "بُنيت على الثقة، ونقود أعمالنا بالابتكار",
       city: "الرياض، المملكة العربية السعودية",
       whatsapp: "واتساب",
       newTab: " (يفتح في علامة تبويب جديدة)",
@@ -168,26 +220,50 @@
   ];
   const langSwitch = `
     <div class="lang-switch" role="group" aria-label="${T.language}">
-      <span class="icon icon--globe lang-switch__icon" aria-hidden="true"></span>
       ${LANGS.map(
-        (l, i) =>
-          `${i ? '<span class="lang-switch__sep" aria-hidden="true">/</span>' : ""}<a class="lang-switch__link" href="${pageIn(l.code, switchFile)}" hreflang="${l.code}" lang="${l.code}" data-lang="${l.code}"${l.code === LANG ? ' aria-current="true"' : ""}>${l.label}<span class="visually-hidden"> – ${l.name}</span></a>`,
+        (l) =>
+          `<a class="lang-switch__link" href="${pageIn(l.code, switchFile)}" hreflang="${l.code}" lang="${l.code}" data-lang="${l.code}"${l.code === LANG ? ' aria-current="true"' : ""}>${l.label}<span class="visually-hidden"> – ${l.name}</span></a>`,
       ).join("")}
     </div>`;
 
-  const current = document.body.dataset.page || "";
   const ext = 'target="_blank" rel="noopener noreferrer"';
   const icon = (name, extra = "") =>
     `<span class="icon icon--${name} ${extra}" aria-hidden="true"></span>`;
-  const aria = (id) => (id === current ? ' aria-current="page"' : "");
+  // Current page by file name (the Arabic home page is "/").
+  const currentId =
+    Object.keys(PAGES).find((id) => PAGES[id] === (fileName === "" ? "index.html" : fileName)) ||
+    "";
+  const aria = (id) => (id === currentId ? ' aria-current="page"' : "");
 
-  // Logo: width descriptors so the browser picks 128px or 256px by rendered size
-  // (header 71px desktop / 56px tablet & mobile; footer 104px).
-  const brand = ({ lazy = false, sizes = "(max-width: 1439px) 56px, 71px" } = {}) => `
+  // Logo: width descriptors so the browser picks 128px or 256px by rendered size.
+  const brand = ({ lazy = false, sizes = "44px" } = {}) => `
     <a class="brand" href="${page("index.html")}" aria-label="${T.brandHome}">
       <img class="brand__mark" src="${asset("assets/images/brand/logo-mark-128.webp")}" srcset="${asset("assets/images/brand/logo-mark-128.webp")} 128w, ${asset("assets/images/brand/logo-mark-256.webp")} 256w" sizes="${sizes}" width="128" height="114" alt="" decoding="async"${lazy ? ' loading="lazy"' : ""}>
       <span class="brand__name"><span>Solid </span>Crown</span>
     </a>`;
+
+  const navItem = (item) => {
+    const label = T.nav[item.id];
+    if (!item.children) {
+      return `<li class="site-nav__item"><a class="site-nav__link" href="${page(PAGES[item.id])}"${aria(item.id)}>${label}</a></li>`;
+    }
+    const active = item.children.includes(currentId) || item.all === currentId;
+    const menuId = `menu-${item.id}`;
+    const links = item.children
+      .map(
+        (c, i) =>
+          `<li><a class="site-menu__link" href="${page(PAGES[c])}"${aria(c)}>${item.all ? `<span class="site-menu__num" aria-hidden="true">0${i + 1}</span>` : ""}<span>${T.page[c]}</span></a></li>`,
+      )
+      .join("");
+    const all = item.all
+      ? `<a class="site-menu__all" href="${page(PAGES[item.all])}"${aria(item.all)}>${T.page[item.all]} ${icon("arrow-round")}</a>`
+      : "";
+    return `<li class="site-nav__item has-menu${active ? " is-current" : ""}">
+      <a class="site-nav__link" href="${page(PAGES[item.id])}"${active ? ' aria-current="true"' : ""}>${label}</a>
+      <button class="site-nav__toggle" type="button" aria-expanded="false" aria-controls="${menuId}" aria-label="${T.submenu(label)}">${icon("chevron-down")}</button>
+      <div class="site-menu${item.all ? " site-menu--wide" : ""}" id="${menuId}"><ul class="site-menu__list" role="list">${links}</ul>${all}</div>
+    </li>`;
+  };
 
   const header = `
     <header class="site-header" id="site-header">
@@ -195,12 +271,9 @@
         ${brand()}
         <nav class="site-nav" id="site-nav" aria-label="${T.mainNav}">
           <ul class="site-nav__list" role="list">
-            ${NAV.map((n) => `<li><a class="site-nav__link" href="${page(n.href)}"${aria(n.id)}>${T.nav[n.id]}</a></li>`).join("")}
+            ${MENU.map(navItem).join("")}
           </ul>
           <div class="site-nav__drawer-foot">
-            <a class="btn btn--primary btn--block" href="${page("contact.html")}">
-              ${T.getInTouch} <span class="btn__badge">${icon("arrow")}</span>
-            </a>
             <div class="site-nav__contact">
               <a href="${SITE.phoneHref}">${icon("phone")} <span dir="ltr">${SITE.phoneDisplay}</span></a>
               <a href="${SITE.emailHref}">${icon("mail")} ${SITE.email}</a>
@@ -210,9 +283,7 @@
         </nav>
         <div class="site-header__actions">
           ${langSwitch}
-          <a class="btn btn--outline site-header__cta" href="${page("contact.html")}">
-            ${T.getInTouch} ${icon("arrow-round")}
-          </a>
+          <a class="btn btn--primary site-header__cta" href="${page("contact.html")}"${aria("contact")}>${T.nav.contact}</a>
           <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="${T.openMenu}">
             ${icon("menu")}${icon("close")}
           </button>
@@ -221,64 +292,46 @@
     </header>`;
 
   const year = new Date().getFullYear();
-
-  const navItem = (id) => NAV.find((n) => n.id === id);
   const social = SOCIAL.filter((x) => x.url);
   const attr = (v) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  const flink = (id) => `<li><a href="${page(PAGES[id])}"${aria(id)}>${T.page[id]}</a></li>`;
 
   const footer = `
     <footer class="site-footer">
-      <div class="site-footer__wave" aria-hidden="true">
-        <div class="site-footer__wave-rot">
-          <img src="${asset("assets/images/decor/gold-wave-1440.webp")}"
-               srcset="${asset("assets/images/decor/gold-wave-800.webp")} 800w, ${asset("assets/images/decor/gold-wave-1440.webp")} 1440w"
-               sizes="1837px" width="1440" height="720" alt="" loading="lazy" decoding="async">
-        </div>
-      </div>
-      <div class="site-footer__inner">
+      <div class="container site-footer__grid">
         <div class="site-footer__brand">
-          ${brand({ lazy: true, sizes: "104px" })}
+          ${brand({ lazy: true, sizes: "44px" })}
           <p class="site-footer__blurb">${T.tagline}</p>
-        </div>
-        <div class="site-footer__cols">
-          <nav class="footer-col" aria-labelledby="footer-links-title">
-            <h2 class="footer-col__title" id="footer-links-title">${T.quickLinks}</h2>
-            <ul class="footer-links" role="list">
-              ${FOOTER_LINKS.map(navItem)
-                .map((n) => `<li><a href="${page(n.href)}"${aria(n.id)}>${T.nav[n.id]}</a></li>`)
-                .join("")}
-            </ul>
-          </nav>
-          <div class="footer-col">
-            <h2 class="footer-col__title">${T.getInTouch}</h2>
-            <ul class="footer-contact" role="list">
-              <li>${icon("location")}<span>${T.city}</span></li>
-              <li>${icon("mail")}<a href="${SITE.emailHref}">${SITE.email}</a></li>
-              <li>${icon("phone")}<a href="${SITE.phoneHref}" dir="ltr">${SITE.phoneDisplay}</a></li>
-            </ul>
-          </div>
-          <div class="footer-col footer-col--social">
-            <h2 class="footer-col__title">${T.followUs}</h2>
-            <ul class="social" role="list">
-              ${social.map((x) => `<li><a href="${attr(x.url)}" ${ext} aria-label="${T.social(T.platforms[x.name])}${T.newTab}">${icon(x.icon, "icon--md")}</a></li>`).join("")}
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="site-footer__bottom">
-        <p>${T.rights(year)}</p>
-        <nav aria-label="${T.moreNav}">
-          <ul class="site-footer__more" role="list">
-            ${NAV.filter((n) => !FOOTER_LINKS.includes(n.id))
-              .map((n) => `<li><a href="${page(n.href)}"${aria(n.id)}>${T.nav[n.id]}</a></li>`)
-              .join("")}
+          <ul class="social" role="list">
+            ${social.map((x) => `<li><a href="${attr(x.url)}" ${ext} aria-label="${T.social(T.platforms[x.name])}${T.newTab}">${icon(x.icon)}</a></li>`).join("")}
           </ul>
+        </div>
+        <nav class="footer-col" aria-labelledby="footer-div-title">
+          <h2 class="footer-col__title" id="footer-div-title">${T.divisionsTitle}</h2>
+          <ul class="footer-links" role="list">${FOOTER_DIVISIONS.map(flink).join("")}</ul>
         </nav>
+        <nav class="footer-col" aria-labelledby="footer-co-title">
+          <h2 class="footer-col__title" id="footer-co-title">${T.company}</h2>
+          <ul class="footer-links" role="list">${FOOTER_COMPANY.map(flink).join("")}</ul>
+        </nav>
+        <div class="footer-col">
+          <h2 class="footer-col__title">${T.contactTitle}</h2>
+          <ul class="footer-contact" role="list">
+            <li>${icon("location")}<span>${T.city}</span></li>
+            <li>${icon("mail")}<a href="${SITE.emailHref}">${SITE.email}</a></li>
+            <li>${icon("phone")}<a href="${SITE.phoneHref}" dir="ltr">${SITE.phoneDisplay}</a></li>
+            <li>${icon("whatsapp")}<a href="${SITE.whatsapp}" ${ext}>${T.whatsapp}<span class="visually-hidden">${T.newTab}</span></a></li>
+          </ul>
+        </div>
       </div>
-    </footer>
-    <a class="wa-float" href="${SITE.whatsapp}" ${ext} aria-label="${T.waFloat}${T.newTab}">
-      ${icon("whatsapp", "icon--md")}
-    </a>`;
+      <div class="container site-footer__bottom">
+        <p>${T.rights(year)}</p>
+        <p class="site-footer__slogan">${T.slogan}</p>
+      </div>
+      <a class="wa-float" href="${SITE.whatsapp}" ${ext} aria-label="${T.waFloat}${T.newTab}">
+        ${icon("whatsapp", "icon--md")}
+      </a>
+    </footer>`;
 
   const mount = (name, html) => {
     const slot = document.querySelector(`[data-component="${name}"]`);
@@ -298,5 +351,5 @@
 
   // The language switch is a plain link to the equivalent page; nothing is stored or redirected.
 
-  window.SolidCrown = Object.freeze({ SITE, NAV, SOCIAL, LANG, t: (key) => T[key] });
+  window.SolidCrown = Object.freeze({ SITE, MENU, PAGES, SOCIAL, LANG, t: (key) => T[key] });
 })();

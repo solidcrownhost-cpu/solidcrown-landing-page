@@ -69,10 +69,11 @@
       fetchpriority="high"
     />
     <link rel="stylesheet" href="css/fonts.css?v=5e5dd03a99" />
-    <link rel="stylesheet" href="css/tokens.css?v=d6cf427e3e" />
+    <link rel="stylesheet" href="css/tokens.css?v=cbc4b9f93b" />
     <link rel="stylesheet" href="css/base.css?v=f934bc1d05" />
-    <link rel="stylesheet" href="css/components.css?v=54eec0169b" />
-    <link rel="stylesheet" href="css/sections.css?v=d7025e1371" />
+    <link rel="stylesheet" href="css/components.css?v=67587a4d7e" />
+    <link rel="stylesheet" href="css/sections.css?v=2fbfcde210" />
+    <link rel="stylesheet" href="css/premium.css?v=4522692100" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -100,8 +101,8 @@
         }
       }
     </script>
-    <script src="js/components.js?v=fa79fbd175" defer></script>
-    <script src="js/main.js?v=364fe44c23" defer></script>
+    <script src="js/components.js?v=aa02d539c9" defer></script>
+    <script src="js/main.js?v=b91e0e09b5" defer></script>
   </head>
   <body data-page="contact" class="theme-night">
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -152,13 +153,31 @@
                 <li>
                   <a class="info-card" href="tel:+966547387986"
                     ><span
+                      class="icon icon--phone icon--xl info-card__icon"
+                      aria-hidden="true"
+                    ></span
+                    ><span class="info-card__divider" aria-hidden="true"></span
+                    ><span class="info-card__body"
+                      ><span class="info-card__label">Phone</span
+                      ><span class="info-card__value" dir="ltr">+966 54 738 7986</span></span
+                    ></a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="info-card"
+                    href="https://wa.me/966547387986"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    ><span
                       class="icon icon--whatsapp icon--xl info-card__icon"
                       aria-hidden="true"
                     ></span
                     ><span class="info-card__divider" aria-hidden="true"></span
                     ><span class="info-card__body"
-                      ><span class="info-card__label">Phone or WhatsApp</span
-                      ><span class="info-card__value" dir="ltr">+966 54 738 7986</span></span
+                      ><span class="info-card__label">WhatsApp</span
+                      ><span class="info-card__value" dir="ltr">+966 54 738 7986</span
+                      ><span class="visually-hidden">(opens in a new tab)</span></span
                     ></a
                   >
                 </li>
@@ -218,7 +237,7 @@
               class="contact-form"
               id="contact-form"
               novalidate
-              data-recipient="sales@solidcrown.online"
+              data-whatsapp="966547387986"
               aria-labelledby="form-title"
             >
               <h2 class="visually-hidden" id="form-title">Send us a message</h2>
@@ -418,22 +437,30 @@
                 ></textarea>
                 <p class="form-error" id="cf-message-error"></p>
               </div>
-              <button type="submit" class="form-submit">Send Message</button>
+              <button type="submit" class="form-submit btn btn--primary">
+                <span class="icon icon--whatsapp" aria-hidden="true"></span>Send via WhatsApp
+              </button>
               <p class="form-note">
-                Fields marked * are required. “Send Message” opens your email app with your message
-                ready to send to sales@solidcrown.online. You then need to press Send in your email
-                app.
+                Fields marked * are required. “Send via WhatsApp” opens WhatsApp with your message
+                ready to send to +966 54 738 7986. You then need to press Send in WhatsApp.
               </p>
               <div class="form-status" id="cf-status" role="status" tabindex="-1" hidden>
-                <strong>Your email app should now be open.</strong>
+                <strong>WhatsApp should now be open.</strong>
                 <p>
-                  Please review the message and press Send in your email app to complete your
-                  inquiry. Your message has not been sent yet.
+                  Please review the message and press Send in WhatsApp to complete your inquiry.
+                  Your message has not been sent yet.
                 </p>
                 <p>
-                  No email app opened? Email us directly at
-                  <a class="link" href="mailto:sales@solidcrown.online">sales@solidcrown.online</a>,
-                  or copy your message and paste it into any email service.
+                  WhatsApp did not open?
+                  <a
+                    class="link"
+                    id="cf-wa-link"
+                    href="https://wa.me/966547387986"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open WhatsApp<span class="visually-hidden"> (opens in a new tab)</span></a
+                  >, or copy your message and paste it into WhatsApp. You can also email us at
+                  <a class="link" href="mailto:sales@solidcrown.online">sales@solidcrown.online</a>.
                 </p>
                 <div class="btn-row">
                   <button type="button" class="btn btn--outline btn--sm" id="cf-copy">
@@ -468,8 +495,7 @@
                 <span data-key="labelSector">Required business division</span>
                 <span data-key="labelService">Requested service</span>
                 <span data-key="labelMessage">Message</span>
-                <span data-key="labelTo">To</span>
-                <span data-key="labelSubject">Subject</span>
+                <span data-key="waTitle">New enquiry from the Solid Crown website</span>
                 <span data-key="notProvided">Not provided</span>
                 <span data-key="footer">Sent from the contact form on solidcrown.online</span>
                 <span data-key="copyFailed"
@@ -537,60 +563,9 @@
           </div>
         </div>
       </section>
-      <section class="cta-ready-wrap" aria-labelledby="cta-ready-title">
-        <div class="container">
-          <div class="cta-ready" data-reveal>
-            <img
-              class="cta-ready__media"
-              src="assets/images/home/about-building-800.webp"
-              srcset="
-                assets/images/home/about-building-800.webp   800w,
-                assets/images/home/about-building-1536.webp 1536w
-              "
-              sizes="(max-width: 1327px) 100vw, 1327px"
-              width="1536"
-              height="1024"
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-            <div class="cta-ready__text">
-              <h2 id="cta-ready-title">Ready to Work Together?</h2>
-              <p>
-                Tell us about your business and which division you need. Our team will reply to you.
-              </p>
-              <a class="btn btn--solid-gold" href="contact.html"
-                >Get in Touch <span class="icon icon--arrow-right" aria-hidden="true"></span
-              ></a>
-            </div>
-            <ul class="cta-ready__stats list-reset" role="list">
-              <li class="cta-ready__stat">
-                <span class="cta-ready__value" dir="ltr">6</span
-                ><span class="cta-ready__label">Business divisions</span>
-              </li>
-              <li class="cta-ready__stat">
-                <span class="cta-ready__value" dir="ltr">10+</span
-                ><span class="cta-ready__label"
-                  >Years of team experience in travel and tourism</span
-                >
-              </li>
-              <li class="cta-ready__stat">
-                <span class="cta-ready__value" dir="ltr">100+</span
-                ><span class="cta-ready__label">Clients supported in company formation</span>
-              </li>
-              <li class="cta-ready__stat">
-                <span class="cta-ready__value" dir="ltr">2</span
-                ><span class="cta-ready__label"
-                  >Markets for company formation: Saudi Arabia and Egypt</span
-                >
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
     </main>
 
     <div data-component="site-footer"></div>
-    <script src="js/contact-form.js?v=ca47ec974b" defer></script>
+    <script src="js/contact-form.js?v=dc03b11716" defer></script>
   </body>
 </html>
