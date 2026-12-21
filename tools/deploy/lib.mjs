@@ -29,7 +29,7 @@ export class DeployError extends Error {
 
 /** Files the pipeline may ever write or delete. Everything else on the server is never touched. */
 export const ALLOWED_PATH =
-  /^(?:[a-z0-9-]+\.html|ar\/[a-z0-9-]+\.html|(?:css|js)\/[a-z0-9.-]+\.(?:css|js)|assets\/[A-Za-z0-9._/-]+|favicon\.ico|robots\.txt|sitemap\.xml|site\.webmanifest|\.htaccess|build\.json)$/;
+  /^(?:[a-z0-9-]+\.html|(?:ar|en)\/[a-z0-9-]+\.html|(?:css|js)\/[a-z0-9.-]+\.(?:css|js)|assets\/[A-Za-z0-9._/-]+|favicon\.ico|robots\.txt|sitemap\.xml|site\.webmanifest|\.htaccess|build\.json)$/;
 
 /** Never deleted by cleanup, even when a (forged or stale) manifest says they are obsolete. */
 export const PROTECTED_FROM_DELETE = new Set([
@@ -37,14 +37,14 @@ export const PROTECTED_FROM_DELETE = new Set([
   "build.json",
   "index.html",
   "404.html",
-  "ar/index.html",
+  "en/index.html",
   "robots.txt",
   "sitemap.xml",
   "site.webmanifest",
   "favicon.ico",
 ]);
 /** A manifest must contain these, otherwise it is not a website release. */
-export const REQUIRED_FILES = ["index.html", "ar/index.html", "404.html", ".htaccess", "build.json"];
+export const REQUIRED_FILES = ["index.html", "404.html", ".htaccess", "build.json"];
 
 /** Returns the safe, normalized relative path or throws. Rejects traversal and look-alikes. */
 export function safeRelPath(p) {
@@ -171,7 +171,7 @@ export function uploadOrder(paths) {
           ? 2
           : /^(favicon\.ico|robots\.txt|sitemap\.xml|site\.webmanifest|\.htaccess)$/.test(f)
             ? 3
-            : /^ar\//.test(f)
+            : /^(?:ar|en)\//.test(f)
               ? 4
               : f === "build.json"
                 ? 6
@@ -194,7 +194,7 @@ export function collectSiteFiles(root) {
     });
   return [
     ...readdirSync(root).filter((f) => f.endsWith(".html")),
-    ...["ar", "css", "js", "assets"].flatMap(walk),
+    ...["ar", "en", "css", "js", "assets"].filter((d) => existsSync(join(root, d))).flatMap(walk),
     ...TOP.filter((f) => existsSync(join(root, f))),
   ].sort();
 }

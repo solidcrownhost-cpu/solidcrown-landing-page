@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { backupAll, breakStaleLock, computePlan, recover } from "../../tools/deploy/engine.mjs";
-import { EXIT, cleanRemoteDir, parseManifest, resolveStateDir, safeRelPath, sha256, uploadOrder, verifyStage } from "../../tools/deploy/lib.mjs";
+import { EXIT, REQUIRED_FILES, cleanRemoteDir, collectSiteFiles, parseManifest, resolveStateDir, safeRelPath, sha256, uploadOrder, verifyStage } from "../../tools/deploy/lib.mjs";
 import { ROOT, STATE, makeRelease, makeServer, makeVerifier, outcome, run } from "./helpers.mjs";
 
 const A = () => makeRelease("rel-a", (f) => (f["js/old.js"] = "obsolete()"));
@@ -392,7 +392,7 @@ test("staged files must equal the manifest (tampered, missing or extra files)", 
 });
 
 test("unit: path and directory validation", () => {
-  for (const ok of ["index.html", "ar/about.html", "assets/images/a/b-1.webp", ".htaccess", "css/base.css"]) assert.equal(safeRelPath(ok), ok);
+  for (const ok of ["index.html", "ar/about.html", "en/about.html", "en/index.html", "assets/images/a/b-1.webp", ".htaccess", "css/base.css"]) assert.equal(safeRelPath(ok), ok);
   for (const bad of ["", "../x.html", "a//b.html", "./a.html", "a/./b.css", "/etc/passwd", "C:/x.html", "x.php", "sub/index.html", "css/a b.css", "a\u0000.html", "css/ß.css".replace("ß", "%41")])
     assert.throws(() => safeRelPath(bad), undefined, JSON.stringify(bad));
   assert.throws(() => cleanRemoteDir("/home/u/../root", "x"));
@@ -403,7 +403,7 @@ test("unit: path and directory validation", () => {
   assert.throws(() => resolveStateDir("/home/u/site", "/home/u/site/state"), /outside the web root/);
   assert.throws(() => resolveStateDir("/home/u/site", "/home/u"), /outside the web root/);
   assert.throws(() => resolveStateDir("/", undefined));
-  assert.deepEqual(uploadOrder(["build.json", "about.html", "assets/a.webp", ".htaccess", "js/a.js", "css/a.css", "ar/index.html"]), ["assets/a.webp", "css/a.css", "js/a.js", ".htaccess", "ar/index.html", "about.html", "build.json"]);
+  assert.deepEqual(uploadOrder(["build.json", "about.html", "assets/a.webp", ".htaccess", "js/a.js", "css/a.css", "en/index.html"]), ["assets/a.webp", "css/a.css", "js/a.js", ".htaccess", "en/index.html", "about.html", "build.json"]);
 });
 
 test("a deployment interrupted by a signal before production changes stops cleanly", async () => {
@@ -429,4 +429,15 @@ test("no backup or state file is ever inside the web root", async () => {
   await run(srv, b);
   assert.ok(Object.keys(srv.site()).every((p) => !/backup|journal|lock|\.solidcrown/.test(p)));
   assert.ok(Object.keys(srv.stateTree()).length > 0);
+});
+
+test("unit: Arabic-at-root layout — en/ is allowed, ar/ is not required, missing dirs are tolerated", () => {
+  assert.ok(!REQUIRED_FILES.includes("ar/index.html"));
+  const dir = mkdtempSync(join(tmpdir(), "sc-collect-"));
+  for (const p of ["index.html", "about.html", "en/index.html", "en/about.html", "css/a.css", ".htaccess", "build.json"]) {
+    mkdirSync(dirname(join(dir, p)), { recursive: true });
+    writeFileSync(join(dir, p), "x");
+  }
+  // no ar/, no js/, no assets/ → must not throw
+  assert.deepEqual(collectSiteFiles(dir), [".htaccess", "about.html", "build.json", "css/a.css", "en/about.html", "en/index.html", "index.html"]);
 });

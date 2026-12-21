@@ -18,7 +18,7 @@ const get = async (url, opts = {}) => {
   }
 };
 
-/** Route for a manifest HTML file: index.html → /, ar/index.html → /ar/, about.html → /about.html */
+/** Route for a manifest HTML file: index.html → /, en/index.html → /en/, about.html → /about.html */
 export const routeOf = (file) => "/" + file.replace(/(^|\/)index\.html$/, "$1");
 
 /** Critical routes derived from the release itself, plus negative checks and the release marker. */
