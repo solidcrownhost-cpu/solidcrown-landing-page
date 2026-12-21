@@ -1,0 +1,120 @@
+# Production operations: rollback, recovery, backup, stale-lock removal.
+# Runs through the same deployment engine, the same environment, the same concurrency group and the same
+# server-side lock as normal deployments, so an operation can never overlap a deployment.
+name: Production operations
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do"
+        type: choice
+        required: true
+        options: [rollback, recover, backup, break-stale-lock]
+      release:
+        description: "rollback only: release tag to restore (empty = the release before the current one)"
+        type: string
+        required: false
+      accept_drift:
+        description: "rollback only: also overwrite files that were changed outside the pipeline (they are backed up first)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  operate:
+    name: ${{ inputs.action }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    environment:
+      name: solidcrown-landing-page-production
+      url: https://solidcrown.online
+    concurrency:
+      group: production-solidcrown-online
+      cancel-in-progress: false
+    env:
+      PINNED_HOST_FINGERPRINTS: >-
+        SHA256:OgUt0Kytf6rDa7dSbl95lk9D4v3dpWXD8pSXhNgMQ8c
+        SHA256:QWH0aUYDrppt1C3r7Qx/f03Q4o2Hlz5AdJ2z8x/1BeM
+        SHA256:AG9YpxR6hgw4z/BCsNs4MaP9XSkqxUVapvU7mzF+V8s
+      ACTION: ${{ inputs.action }}
+      TARGET: ${{ inputs.release }}
+      ACCEPT_DRIFT: ${{ inputs.accept_drift }}
+    steps:
+      - name: Checkout (deployment tools from main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Select and verify the release to restore
+        if: env.ACTION == 'rollback'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tags=($(gh release list --repo "$GITHUB_REPOSITORY" --limit 30 --json tagName --jq '.[].tagName'))
+          if [ -z "$TARGET" ]; then
+            [ "${#tags[@]}" -ge 2 ] || { echo "::error::there is no earlier release to roll back to"; exit 1; }
+            TARGET="${tags[1]}"
+          fi
+          [[ "$TARGET" =~ ^[A-Za-z0-9._-]{3,120}$ ]] || { echo "::error::invalid release tag"; exit 1; }
+          printf '%s\n' "${tags[@]}" | grep -qx "$TARGET" || { echo "::error::$TARGET is not a published release of this repository"; exit 1; }
+          echo "TARGET=$TARGET" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/release" "$RUNNER_TEMP/stage"
+          gh release download "$TARGET" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          sha256sum -c ./*.sha256
+          unzip -q ./*.zip -d "$RUNNER_TEMP/stage"
+          echo "Rolling back to $TARGET (current is ${tags[0]})" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Prepare SSH and verify the host key
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SFTP_KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/ssh"
+          printf '%s\n' "$SFTP_PRIVATE_KEY" > "$RUNNER_TEMP/ssh/key"
+          printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$RUNNER_TEMP/ssh/known_hosts"
+          bash tools/check-host-key.sh "$RUNNER_TEMP/ssh/known_hosts"
+
+      - name: Run ${{ inputs.action }}
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_REMOTE_PATH: ${{ secrets.SFTP_REMOTE_PATH }}
+          SFTP_KEY_FILE: ${{ runner.temp }}/ssh/key
+          SFTP_KNOWN_HOSTS_FILE: ${{ runner.temp }}/ssh/known_hosts
+          SITE_URL: https://solidcrown.online/
+        run: |
+          case "$ACTION" in
+            rollback)
+              extra=()
+              [ "$ACCEPT_DRIFT" = "true" ] && extra=(--force-drift --allow-mass-delete)
+              node tools/deploy/cli.mjs deploy --action rollback \
+                --stage "$RUNNER_TEMP/stage" --manifest "$RUNNER_TEMP"/release/*.manifest.json \
+                --commit "$GITHUB_SHA" "${extra[@]}" --report "$RUNNER_TEMP/report.json" ;;
+            recover) node tools/deploy/cli.mjs recover ;;
+            backup) node tools/deploy/cli.mjs backup ;;
+            break-stale-lock) node tools/deploy/cli.mjs unlock ;;
+          esac
+
+      - name: Remove SSH material
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/ssh"

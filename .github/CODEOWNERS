@@ -1,0 +1,9 @@
+# Deployment machinery and security-relevant files need the owner's review when branch protection requires it.
+/.github/ @solidcrownhost-cpu
+/tools/deploy/ @solidcrownhost-cpu
+/tools/check-host-key.sh @solidcrownhost-cpu
+/tools/release.mjs @solidcrownhost-cpu
+/tools/verify-live.mjs @solidcrownhost-cpu
+/scripts/ @solidcrownhost-cpu
+/tests/deploy/ @solidcrownhost-cpu
+/.htaccess @solidcrownhost-cpu

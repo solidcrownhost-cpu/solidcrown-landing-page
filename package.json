@@ -21,6 +21,9 @@
     "i18n": "node tools/build-i18n.mjs",
     "i18n:check": "node tools/build-i18n.mjs --check",
     "test": "node tests/qa.mjs",
+    "test:deploy": "node --test tests/deploy/*.test.mjs",
+    "lint:workflows": "node tools/deploy/lint-workflows.mjs",
+    "deploy:plan": "node tools/deploy/plan.mjs",
     "stamp": "node tools/stamp-assets.mjs",
     "release": "node tools/release.mjs",
     "verify:live": "node tools/verify-live.mjs"

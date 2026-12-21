@@ -5,9 +5,10 @@
 // Refuses to build when asset stamps, translations, lint or formatting are not clean.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { collectSiteFiles } from "./deploy/lib.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const version = process.argv[2];
@@ -21,23 +22,7 @@ const run = (cmd, args) => execFileSync(cmd, args, { cwd: ROOT, stdio: "inherit"
 run("node", ["tools/stamp-assets.mjs", "--check"]);
 run("npm", ["run", "--silent", "check"]);
 
-// 2. Public files only (allowlist).
-const TOP = [
-  "favicon.ico",
-  "robots.txt",
-  "sitemap.xml",
-  "site.webmanifest",
-  ".htaccess",
-  "build.json",
-];
-const DIRS = ["ar", "css", "js", "assets"];
-const walk = (dir) =>
-  readdirSync(join(ROOT, dir)).flatMap((f) => {
-    const rel = join(dir, f);
-    if (f === ".DS_Store") return [];
-    return statSync(join(ROOT, rel)).isDirectory() ? walk(rel) : [rel];
-  });
-
+// 2. Public files only (allowlist, shared with the deployment planner).
 const date = new Date().toISOString().slice(0, 10);
 const name = `solidcrown-online-deploy-${date}-${version}`;
 const zip = join(ROOT, "deploy", name + ".zip");
@@ -56,10 +41,7 @@ const sha = (rel) =>
     .digest("hex");
 
 // build.json lets anyone check which release is live: https://solidcrown.online/build.json
-const files0 = [
-  ...readdirSync(ROOT).filter((f) => f.endsWith(".html")),
-  ...DIRS.flatMap(walk),
-].sort();
+const files0 = collectSiteFiles(ROOT).filter((f) => f !== "build.json");
 writeFileSync(
   join(ROOT, "build.json"),
   JSON.stringify(
@@ -75,7 +57,7 @@ writeFileSync(
     2,
   ) + "\n",
 );
-const files = [...files0, ...TOP.filter((f) => existsSync(join(ROOT, f)))].sort();
+const files = collectSiteFiles(ROOT);
 
 // 3. Zip + manifest.
 
