@@ -7,7 +7,15 @@
 //   <state>/journal.json     in-progress | complete | rolled-back | rollback-failed
 //   <state>/current.manifest.json   manifest of the last successful deployment
 //   <state>/backups/<id>/    files/<path> (pre-deployment contents), backup.json, previous.manifest.json
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import {
   DeployError,
@@ -67,7 +75,9 @@ export function computePlan({ next, prev, remote }) {
     else warnings.push(`existing file will be replaced (backed up first): ${f}`);
   }
 
-  const puts = uploadOrder(Object.keys(next.files).filter((f) => (remote[f] ?? null) !== next.files[f]));
+  const puts = uploadOrder(
+    Object.keys(next.files).filter((f) => (remote[f] ?? null) !== next.files[f]),
+  );
   const created = puts.filter((f) => (remote[f] ?? null) === null);
   const updated = puts.filter((f) => (remote[f] ?? null) !== null);
 
@@ -85,7 +95,8 @@ export function computePlan({ next, prev, remote }) {
     }
   }
   const prevCount = prev ? Object.keys(prev.files).length : 0;
-  const massDelete = deletes.length > MAX_DELETES || (prevCount > 0 && deletes.length > prevCount * 0.25);
+  const massDelete =
+    deletes.length > MAX_DELETES || (prevCount > 0 && deletes.length > prevCount * 0.25);
   return {
     drift,
     warnings,
@@ -119,7 +130,10 @@ async function readRemoteText(t, remote, work, tag) {
 /** Download `paths` (relative to the web root) into `dir`; returns {hashes, absent}. */
 async function snapshot(t, root, paths, dir, label) {
   rmSync(dir, { recursive: true, force: true });
-  const { absent } = await t.getMany(paths.map((p) => [joinRemote(root, p), join(dir, p)]), label);
+  const { absent } = await t.getMany(
+    paths.map((p) => [joinRemote(root, p), join(dir, p)]),
+    label,
+  );
   const gone = new Set(absent.map((a) => a));
   const hashes = {};
   for (const p of paths) {
@@ -148,11 +162,13 @@ async function acquireLock(ctx) {
     } catch {
       /* unreadable lock info: treat as held */
     }
-    if (!(age > STALE_LOCK_MS)) throw new DeployError(EXIT.LOCKED, `production is locked by ${holder}`);
+    if (!(age > STALE_LOCK_MS))
+      throw new DeployError(EXIT.LOCKED, `production is locked by ${holder}`);
     ctx.log("warn", `removing a stale lock held by ${holder}`);
     await t.rmTolerant([L.lockInfo], "unlock");
     await t.rmdir(L.lock);
-    if (!(await t.mkdirExclusive(L.lock))) throw new DeployError(EXIT.LOCKED, "production was locked again by another run");
+    if (!(await t.mkdirExclusive(L.lock)))
+      throw new DeployError(EXIT.LOCKED, "production was locked again by another run");
   }
   const info = { run: ctx.runId, action: ctx.action, release: ctx.release, since: now() };
   const file = join(work, "tmp", "lock-info.json");
@@ -186,7 +202,11 @@ export async function breakStaleLock({ t, state, work, log, force = false }) {
     return false;
   }
   const age = Date.now() - Date.parse(JSON.parse(text).since);
-  if (!force && !(age > STALE_LOCK_MS)) throw new DeployError(EXIT.LOCKED, `the lock is only ${Math.round(age / 60000)} min old: not stale`);
+  if (!force && !(age > STALE_LOCK_MS))
+    throw new DeployError(
+      EXIT.LOCKED,
+      `the lock is only ${Math.round(age / 60000)} min old: not stale`,
+    );
   await t.rmTolerant([L.lockInfo], "unlock");
   await t.rmdir(L.lock);
   log("warn", "stale lock removed");
@@ -209,7 +229,10 @@ async function readJournal(ctx) {
     if (typeof j.status !== "string") throw new Error("no status");
     return j;
   } catch {
-    throw new DeployError(EXIT.CRITICAL, "the deployment journal on the server is unreadable: production state is unknown; stopping");
+    throw new DeployError(
+      EXIT.CRITICAL,
+      "the deployment journal on the server is unreadable: production state is unknown; stopping",
+    );
   }
 }
 
@@ -237,35 +260,58 @@ async function createBackup(ctx, id, entries, snapDir, previousManifestText) {
     mkdirSync(dirname(dst), { recursive: true });
     copyFileSync(src, dst);
     chmodSync(dst, 0o600);
-    if (sha256File(dst) !== h) throw new Error(`backup copy of ${p} does not match the downloaded original`);
+    if (sha256File(dst) !== h)
+      throw new Error(`backup copy of ${p} does not match the downloaded original`);
   }
-  if (previousManifestText != null) writeLocal(join(local, "previous.manifest.json"), previousManifestText);
+  if (previousManifestText != null)
+    writeLocal(join(local, "previous.manifest.json"), previousManifestText);
   writeLocal(join(local, "backup.json"), JSON.stringify(meta, null, 1));
 
   // Upload to the private state directory; backup.json goes last, so an incomplete backup is never "valid".
-  const dirs = [L.backup(id), ...new Set(Object.keys(entries).map((p) => dirname(joinRemote(L.backup(id), `files/${p}`))))];
+  const dirs = [
+    L.backup(id),
+    ...new Set(Object.keys(entries).map((p) => dirname(joinRemote(L.backup(id), `files/${p}`)))),
+  ];
   await t.mkdirs(dirs, "700");
   const pairs = Object.entries(entries)
     .filter(([, h]) => h !== null)
     .map(([p]) => [join(local, "files", p), joinRemote(L.backup(id), `files/${p}`)]);
-  if (previousManifestText != null) pairs.push([join(local, "previous.manifest.json"), joinRemote(L.backup(id), "previous.manifest.json")]);
+  if (previousManifestText != null)
+    pairs.push([
+      join(local, "previous.manifest.json"),
+      joinRemote(L.backup(id), "previous.manifest.json"),
+    ]);
   await t.putMany(pairs, "backup upload");
-  await t.putMany([[join(local, "backup.json"), joinRemote(L.backup(id), "backup.json")]], "backup upload");
+  await t.putMany(
+    [[join(local, "backup.json"), joinRemote(L.backup(id), "backup.json")]],
+    "backup upload",
+  );
 
   // Integrity: read every stored file back from the server and compare.
   const back = join(work, "backup-check", id);
   rmSync(back, { recursive: true, force: true });
   const { absent } = await t.getMany(
-    [...pairs.map(([, r]) => r), joinRemote(L.backup(id), "backup.json")].map((r) => [r, join(back, r.slice(L.backup(id).length + 1))]),
+    [...pairs.map(([, r]) => r), joinRemote(L.backup(id), "backup.json")].map((r) => [
+      r,
+      join(back, r.slice(L.backup(id).length + 1)),
+    ]),
     "backup verify",
   );
   if (absent.length) throw new Error("backup verification: files are missing on the server");
   for (const [p, h] of Object.entries(entries)) {
-    if (h !== null && sha256File(join(back, "files", p)) !== h) throw new Error(`backup verification: ${p} was stored incorrectly`);
+    if (h !== null && sha256File(join(back, "files", p)) !== h)
+      throw new Error(`backup verification: ${p} was stored incorrectly`);
   }
-  if (sha256File(join(back, "backup.json")) !== sha256File(join(local, "backup.json"))) throw new Error("backup verification: backup.json mismatch");
-  const bytes = Object.entries(entries).reduce((n, [p, h]) => n + (h === null ? 0 : readFileSync(join(local, "files", p)).length), 0);
-  log("ok", `backup ${id}: ${Object.values(entries).filter((h) => h !== null).length} file(s), ${bytes} bytes, stored and verified in the private state directory`);
+  if (sha256File(join(back, "backup.json")) !== sha256File(join(local, "backup.json")))
+    throw new Error("backup verification: backup.json mismatch");
+  const bytes = Object.entries(entries).reduce(
+    (n, [p, h]) => n + (h === null ? 0 : readFileSync(join(local, "files", p)).length),
+    0,
+  );
+  log(
+    "ok",
+    `backup ${id}: ${Object.values(entries).filter((h) => h !== null).length} file(s), ${bytes} bytes, stored and verified in the private state directory`,
+  );
   return { meta, local, bytes };
 }
 
@@ -278,29 +324,50 @@ async function restoreBackup(ctx, meta, localDir) {
   for (const [p] of want) safeRelPath(p);
 
   // 1. Local copies of the originals (from the server's private backup when this process did not make them).
-  const need = want.filter(([p, h]) => h !== null && !(existsSync(join(dir, "files", p)) && sha256File(join(dir, "files", p)) === h));
+  const need = want.filter(
+    ([p, h]) =>
+      h !== null && !(existsSync(join(dir, "files", p)) && sha256File(join(dir, "files", p)) === h),
+  );
   if (need.length) {
-    const { absent } = await t.getMany(need.map(([p]) => [joinRemote(remoteBackup, `files/${p}`), join(dir, "files", p)]), "backup read");
+    const { absent } = await t.getMany(
+      need.map(([p]) => [joinRemote(remoteBackup, `files/${p}`), join(dir, "files", p)]),
+      "backup read",
+    );
     if (absent.length) throw new Error("backup files are missing on the server");
   }
-  for (const [p, h] of want) if (h !== null && sha256File(join(dir, "files", p)) !== h) throw new Error(`stored backup of ${p} is corrupt`);
+  for (const [p, h] of want)
+    if (h !== null && sha256File(join(dir, "files", p)) !== h)
+      throw new Error(`stored backup of ${p} is corrupt`);
 
   // 2. Put the original contents back, remove what the failed deployment created.
   const restore = uploadOrder(want.filter(([, h]) => h !== null).map(([p]) => p));
   const dirs = [...new Set(restore.map((p) => dirname(joinRemote(root, p))))];
   if (dirs.length) await t.mkdirs(dirs);
-  await t.putMany(restore.map((p) => [join(dir, "files", p), joinRemote(root, p)]), "restore");
-  await t.rmTolerant(want.filter(([, h]) => h === null).map(([p]) => joinRemote(root, p)), "remove created");
+  await t.putMany(
+    restore.map((p) => [join(dir, "files", p), joinRemote(root, p)]),
+    "restore",
+  );
+  await t.rmTolerant(
+    want.filter(([, h]) => h === null).map(([p]) => joinRemote(root, p)),
+    "remove created",
+  );
 
   // 3. State manifest: back to what it was before the deployment.
   if (meta.previousStateManifest) {
     const prev = join(dir, "previous.manifest.json");
-    if (!existsSync(prev)) await t.getMany([[joinRemote(remoteBackup, "previous.manifest.json"), prev]], "backup read");
+    if (!existsSync(prev))
+      await t.getMany([[joinRemote(remoteBackup, "previous.manifest.json"), prev]], "backup read");
     await t.putMany([[prev, L.current]], "restore state");
   } else await t.rmTolerant([L.current], "restore state");
 
   // 4. Proof: every affected file is exactly as before.
-  const after = await snapshot(t, root, want.map(([p]) => p), join(work, "restore-check", meta.id), "restore verify");
+  const after = await snapshot(
+    t,
+    root,
+    want.map(([p]) => p),
+    join(work, "restore-check", meta.id),
+    "restore verify",
+  );
   const bad = want.filter(([p, h]) => after[p] !== h).map(([p]) => p);
   if (bad.length) throw new Error(`restore verification failed for ${bad.slice(0, 5).join(", ")}`);
   log("ok", `production restored to its previous state (${want.length} file(s) checked)`);
@@ -330,7 +397,16 @@ export async function deploy(o) {
     startedAt: now(),
     durationSec: 0,
     backup: { status: "not-needed", id: null, files: 0, bytes: 0 },
-    plan: { uploaded: [], updated: [], created: [], deleted: [], unchanged: 0, keptProtected: [], keptChanged: [], cleanup: "disabled" },
+    plan: {
+      uploaded: [],
+      updated: [],
+      created: [],
+      deleted: [],
+      unchanged: 0,
+      keptProtected: [],
+      keptChanged: [],
+      cleanup: "disabled",
+    },
     drift: [],
     warnings: [],
     verification: { remote: "not-run", http: "not-run", routes: "not-run" },
@@ -349,7 +425,8 @@ export async function deploy(o) {
     locked: false,
   };
   const checkInterrupt = () => {
-    if (guard.interrupted && !guard.critical) throw new DeployError(130, "interrupted before production was modified");
+    if (guard.interrupted && !guard.critical)
+      throw new DeployError(130, "interrupted before production was modified");
   };
 
   try {
@@ -371,10 +448,15 @@ export async function deploy(o) {
       const j = await readJournal(ctx);
       if (j && (j.status === "in-progress" || j.status === "rollback-failed")) {
         if (j.status === "rollback-failed" && !o.allowRecover)
-          throw new DeployError(EXIT.CRITICAL, "an earlier rollback failed. Production may be inconsistent: all deployments are blocked until it is recovered (run the 'recover' operation).");
+          throw new DeployError(
+            EXIT.CRITICAL,
+            "an earlier rollback failed. Production may be inconsistent: all deployments are blocked until it is recovered (run the 'recover' operation).",
+          );
         log("warn", `an earlier ${j.release} deployment did not finish: restoring it first`);
         await recoverFromJournal(ctx, j);
-        report.warnings.push(`earlier unfinished deployment ${j.release} was rolled back before this one`);
+        report.warnings.push(
+          `earlier unfinished deployment ${j.release} was rolled back before this one`,
+        );
       }
     }
 
@@ -403,10 +485,15 @@ export async function deploy(o) {
       }
     }
     ctx.prevRelease = prev?.release ?? null;
-    if (!prev) report.warnings.push("no valid previous manifest: obsolete-file cleanup is disabled for this deployment");
+    if (!prev)
+      report.warnings.push(
+        "no valid previous manifest: obsolete-file cleanup is disabled for this deployment",
+      );
 
     // 3. What is on the server right now.
-    const paths = [...new Set([...Object.keys(next.files), ...(prev ? Object.keys(prev.files) : [])])].sort();
+    const paths = [
+      ...new Set([...Object.keys(next.files), ...(prev ? Object.keys(prev.files) : [])]),
+    ].sort();
     const snapDir = join(ctx.work, "snapshot");
     const remote = await snapshot(ctx.t, ctx.root, paths, snapDir, "read production");
     checkInterrupt();
@@ -414,7 +501,12 @@ export async function deploy(o) {
     // 4. Plan, drift detection.
     const plan = computePlan({ next, prev, remote });
     report.warnings.push(...plan.warnings);
-    report.drift = plan.drift.map((d) => ({ path: d.path, kind: d.kind, expected: short(d.expected), actual: short(d.actual) }));
+    report.drift = plan.drift.map((d) => ({
+      path: d.path,
+      kind: d.kind,
+      expected: short(d.expected),
+      actual: short(d.actual),
+    }));
     Object.assign(report.plan, {
       uploaded: plan.puts,
       updated: plan.updated,
@@ -426,13 +518,28 @@ export async function deploy(o) {
       cleanup: plan.cleanup ? "enabled" : "disabled",
     });
     if (plan.drift.length && !o.force?.drift) {
-      const list = plan.drift.map((d) => `${d.path} (${d.kind}${d.expected ? `, expected ${short(d.expected)}` : ""}${d.actual ? `, found ${short(d.actual)}` : ""})`);
-      throw new DeployError(EXIT.DRIFT, `production changed outside this pipeline; nothing was modified:\n  ${list.join("\n  ")}`);
+      const list = plan.drift.map(
+        (d) =>
+          `${d.path} (${d.kind}${d.expected ? `, expected ${short(d.expected)}` : ""}${d.actual ? `, found ${short(d.actual)}` : ""})`,
+      );
+      throw new DeployError(
+        EXIT.DRIFT,
+        `production changed outside this pipeline; nothing was modified:\n  ${list.join("\n  ")}`,
+      );
     }
-    if (plan.drift.length) report.warnings.push(`drift accepted by operator for ${plan.drift.length} file(s); they are backed up first`);
+    if (plan.drift.length)
+      report.warnings.push(
+        `drift accepted by operator for ${plan.drift.length} file(s); they are backed up first`,
+      );
     if (plan.massDelete && !o.force?.massDelete)
-      throw new DeployError(EXIT.MANIFEST, `cleanup would delete ${plan.deletes.length} files (limit ${MAX_DELETES} / 25%): refusing`);
-    log("info", `plan: ${plan.created.length} new, ${plan.updated.length} changed, ${plan.deletes.length} obsolete, ${plan.unchanged} unchanged`);
+      throw new DeployError(
+        EXIT.MANIFEST,
+        `cleanup would delete ${plan.deletes.length} files (limit ${MAX_DELETES} / 25%): refusing`,
+      );
+    log(
+      "info",
+      `plan: ${plan.created.length} new, ${plan.updated.length} changed, ${plan.deletes.length} obsolete, ${plan.unchanged} unchanged`,
+    );
 
     if (o.dryRun) {
       report.status = "dry-run";
@@ -449,10 +556,18 @@ export async function deploy(o) {
     if (Object.keys(entries).length) {
       try {
         backup = await createBackup(ctx, backupId, entries, snapDir, prevText);
-        report.backup = { status: "verified", id: backupId, files: Object.values(entries).filter((h) => h !== null).length, bytes: backup.bytes };
+        report.backup = {
+          status: "verified",
+          id: backupId,
+          files: Object.values(entries).filter((h) => h !== null).length,
+          bytes: backup.bytes,
+        };
       } catch (e) {
         report.backup.status = "failed";
-        throw new DeployError(EXIT.BACKUP, `backup failed, deployment stopped before any change: ${e.message}`);
+        throw new DeployError(
+          EXIT.BACKUP,
+          `backup failed, deployment stopped before any change: ${e.message}`,
+        );
       }
     }
     checkInterrupt();
@@ -460,9 +575,18 @@ export async function deploy(o) {
     // 6. Journal: from here on an interrupted run can be recovered from the server's private backup.
     if (backup) {
       try {
-        await writeJournal(ctx, { status: "in-progress", release: next.release, backupId, puts: plan.puts, deletes: plan.deletes });
+        await writeJournal(ctx, {
+          status: "in-progress",
+          release: next.release,
+          backupId,
+          puts: plan.puts,
+          deletes: plan.deletes,
+        });
       } catch (e) {
-        throw new DeployError(EXIT.BACKUP, `could not write the deployment journal; stopped before any change: ${e.message}`);
+        throw new DeployError(
+          EXIT.BACKUP,
+          `could not write the deployment journal; stopped before any change: ${e.message}`,
+        );
       }
     }
 
@@ -474,15 +598,29 @@ export async function deploy(o) {
       if (dirs.length) await ctx.t.mkdirs(dirs);
       let n = 0;
       for (let i = 0; i < plan.puts.length; i += 40) {
-        await ctx.t.putMany(plan.puts.slice(i, i + 40).map((p) => [join(o.stageDir, p), joinRemote(ctx.root, p)]), "upload", { chunk: 40 });
+        await ctx.t.putMany(
+          plan.puts.slice(i, i + 40).map((p) => [join(o.stageDir, p), joinRemote(ctx.root, p)]),
+          "upload",
+          { chunk: 40 },
+        );
         await o.hooks?.afterPutChunk?.(++n);
       }
       log("ok", `${plan.puts.length} file(s) uploaded`);
 
       phase = "verify-remote";
-      const after = await snapshot(ctx.t, ctx.root, plan.puts, join(ctx.work, "after"), "verify upload");
+      const after = await snapshot(
+        ctx.t,
+        ctx.root,
+        plan.puts,
+        join(ctx.work, "after"),
+        "verify upload",
+      );
       const bad = plan.puts.filter((p) => after[p] !== next.files[p]);
-      if (bad.length) throw new DeployError(EXIT.VERIFY_FAILED, `uploaded files differ from the release: ${bad.slice(0, 5).join(", ")}`);
+      if (bad.length)
+        throw new DeployError(
+          EXIT.VERIFY_FAILED,
+          `uploaded files differ from the release: ${bad.slice(0, 5).join(", ")}`,
+        );
       report.verification.remote = "passed";
 
       phase = "verify-http";
@@ -490,31 +628,51 @@ export async function deploy(o) {
       const http = await o.verifyHttp({ manifest: next, mode: "full" });
       if (!http.ok) {
         report.verification.detail = http.kind ?? "integrity";
-        throw new DeployError(EXIT.VERIFY_FAILED, `live verification failed (${http.kind ?? "integrity"}): ${http.problems.slice(0, 5).join("; ")}`);
+        throw new DeployError(
+          EXIT.VERIFY_FAILED,
+          `live verification failed (${http.kind ?? "integrity"}): ${http.problems.slice(0, 5).join("; ")}`,
+        );
       }
       report.verification.http = "passed";
 
       phase = "cleanup";
-      await ctx.t.rm(plan.deletes.map((p) => joinRemote(ctx.root, p)), "cleanup");
+      await ctx.t.rm(
+        plan.deletes.map((p) => joinRemote(ctx.root, p)),
+        "cleanup",
+      );
       if (plan.deletes.length) log("ok", `${plan.deletes.length} obsolete file(s) removed`);
 
       phase = "state";
       const mfile = join(ctx.work, "tmp", "current.manifest.json");
       writeLocal(mfile, o.manifestText);
       await putText(ctx.t, mfile, ctx.L.current);
-      await writeJournal(ctx, { status: "complete", release: next.release, backupId: backup ? backupId : null });
+      await writeJournal(ctx, {
+        status: "complete",
+        release: next.release,
+        backupId: backup ? backupId : null,
+      });
 
       phase = "verify-routes";
       const routes = await o.verifyHttp({ manifest: next, mode: "routes" });
-      if (!routes.ok) throw new DeployError(EXIT.VERIFY_FAILED, `critical routes failed: ${routes.problems.slice(0, 5).join("; ")}`);
+      if (!routes.ok)
+        throw new DeployError(
+          EXIT.VERIFY_FAILED,
+          `critical routes failed: ${routes.problems.slice(0, 5).join("; ")}`,
+        );
       report.verification.routes = "passed";
     } catch (e) {
       const code = e instanceof DeployError ? e.code : EXIT.ROLLED_BACK;
       report.rollback = { status: "started", verified: null, reason: `${phase}: ${e.message}` };
-      if (phase === "verify-http" || phase === "verify-remote" || phase === "verify-routes") report.verification[phase === "verify-remote" ? "remote" : phase === "verify-http" ? "http" : "routes"] = "failed";
+      if (phase === "verify-http" || phase === "verify-remote" || phase === "verify-routes")
+        report.verification[
+          phase === "verify-remote" ? "remote" : phase === "verify-http" ? "http" : "routes"
+        ] = "failed";
       log("error", `${phase} failed: ${e.message}. Rolling back.`);
       await rollbackNow(ctx, report, backup, prev, o);
-      throw new DeployError(code === EXIT.VERIFY_FAILED ? EXIT.VERIFY_FAILED : EXIT.ROLLED_BACK, `deployment failed during ${phase} and production was rolled back: ${e.message}`);
+      throw new DeployError(
+        code === EXIT.VERIFY_FAILED ? EXIT.VERIFY_FAILED : EXIT.ROLLED_BACK,
+        `deployment failed during ${phase} and production was rolled back: ${e.message}`,
+      );
     } finally {
       guard.critical = false;
     }
@@ -546,14 +704,33 @@ async function rollbackNow(ctx, report, backup, prev, o) {
     else await ctx.t.rmTolerant([], "noop");
     const target = prev;
     // Proof against the public site as well: critical routes, and every file when the previous manifest is known.
-    const http = await o.verifyHttp({ manifest: target, mode: target ? "full" : "routes", rollback: true });
-    if (!http.ok) throw new Error(`site verification after rollback failed: ${http.problems.slice(0, 3).join("; ")}`);
+    const http = await o.verifyHttp({
+      manifest: target,
+      mode: target ? "full" : "routes",
+      rollback: true,
+    });
+    if (!http.ok)
+      throw new Error(
+        `site verification after rollback failed: ${http.problems.slice(0, 3).join("; ")}`,
+      );
     report.rollback = { ...report.rollback, status: "verified", verified: true };
-    await writeJournal(ctx, { status: "rolled-back", release: ctx.release, backupId: backup?.meta.id ?? null }).catch(() => {});
+    await writeJournal(ctx, {
+      status: "rolled-back",
+      release: ctx.release,
+      backupId: backup?.meta.id ?? null,
+    }).catch(() => {});
   } catch (e) {
     report.rollback = { ...report.rollback, status: "failed", verified: false };
-    await writeJournal(ctx, { status: "rollback-failed", release: ctx.release, backupId: backup?.meta.id ?? null, error: String(e.message).slice(0, 200) }).catch(() => {});
-    throw new DeployError(EXIT.CRITICAL, `CRITICAL: rollback failed (${e.message}). Production may be inconsistent; further deployments are blocked until it is recovered.`);
+    await writeJournal(ctx, {
+      status: "rollback-failed",
+      release: ctx.release,
+      backupId: backup?.meta.id ?? null,
+      error: String(e.message).slice(0, 200),
+    }).catch(() => {});
+    throw new DeployError(
+      EXIT.CRITICAL,
+      `CRITICAL: rollback failed (${e.message}). Production may be inconsistent; further deployments are blocked until it is recovered.`,
+    );
   }
 }
 
@@ -561,23 +738,51 @@ async function rollbackNow(ctx, report, backup, prev, o) {
 async function recoverFromJournal(ctx, journal) {
   try {
     if (!journal.backupId) throw new Error("the journal names no backup");
-    if (!/^[A-Za-z0-9._-]{3,160}$/.test(journal.backupId)) throw new Error("invalid backup id in journal");
-    const text = await readRemoteText(ctx.t, joinRemote(ctx.L.backup(journal.backupId), "backup.json"), ctx.work, "backup-meta");
+    if (!/^[A-Za-z0-9._-]{3,160}$/.test(journal.backupId))
+      throw new Error("invalid backup id in journal");
+    const text = await readRemoteText(
+      ctx.t,
+      joinRemote(ctx.L.backup(journal.backupId), "backup.json"),
+      ctx.work,
+      "backup-meta",
+    );
     if (text === null) throw new Error("backup.json is missing on the server");
     const meta = JSON.parse(text);
     if (meta.id !== journal.backupId) throw new Error("backup does not match the journal");
     await restoreBackup(ctx, meta, null);
-    await writeJournal(ctx, { status: "rolled-back", release: journal.release, backupId: journal.backupId });
+    await writeJournal(ctx, {
+      status: "rolled-back",
+      release: journal.release,
+      backupId: journal.backupId,
+    });
   } catch (e) {
-    await writeJournal(ctx, { status: "rollback-failed", release: journal.release, backupId: journal.backupId ?? null, error: String(e.message).slice(0, 200) }).catch(() => {});
-    throw new DeployError(EXIT.CRITICAL, `CRITICAL: recovery failed (${e.message}). Production may be inconsistent; stopping.`);
+    await writeJournal(ctx, {
+      status: "rollback-failed",
+      release: journal.release,
+      backupId: journal.backupId ?? null,
+      error: String(e.message).slice(0, 200),
+    }).catch(() => {});
+    throw new DeployError(
+      EXIT.CRITICAL,
+      `CRITICAL: recovery failed (${e.message}). Production may be inconsistent; stopping.`,
+    );
   }
 }
 
 /** Operator command: finish or undo an interrupted deployment. */
 export async function recover(o) {
   const log = o.log ?? (() => {});
-  const ctx = { t: o.t, root: o.root, L: layout(o.state), work: o.work, log, runId: o.runId ?? "local", action: "recover", release: "recover", locked: false };
+  const ctx = {
+    t: o.t,
+    root: o.root,
+    L: layout(o.state),
+    work: o.work,
+    log,
+    runId: o.runId ?? "local",
+    action: "recover",
+    release: "recover",
+    locked: false,
+  };
   try {
     await acquireLock(ctx);
     const j = await readJournal(ctx);
@@ -587,7 +792,11 @@ export async function recover(o) {
     }
     await recoverFromJournal(ctx, j);
     const http = await o.verifyHttp({ manifest: null, mode: "routes", rollback: true });
-    if (!http.ok) throw new DeployError(EXIT.CRITICAL, `restored, but critical routes fail: ${http.problems.slice(0, 3).join("; ")}`);
+    if (!http.ok)
+      throw new DeployError(
+        EXIT.CRITICAL,
+        `restored, but critical routes fail: ${http.problems.slice(0, 3).join("; ")}`,
+      );
     return { recovered: true, status: "rolled-back" };
   } finally {
     await releaseLock(ctx);
@@ -597,14 +806,34 @@ export async function recover(o) {
 /** Operator command: private backup of every managed file currently on production. */
 export async function backupAll(o) {
   const log = o.log ?? (() => {});
-  const ctx = { t: o.t, root: o.root, L: layout(o.state), work: o.work, log, runId: o.runId ?? "local", action: "backup", release: "manual", locked: false };
+  const ctx = {
+    t: o.t,
+    root: o.root,
+    L: layout(o.state),
+    work: o.work,
+    log,
+    runId: o.runId ?? "local",
+    action: "backup",
+    release: "manual",
+    locked: false,
+  };
   try {
     await acquireLock(ctx);
     const text = await readRemoteText(ctx.t, ctx.L.current, ctx.work, "current-manifest");
-    if (text === null) throw new DeployError(EXIT.CONFIG, "the server has no deployment record yet; nothing to back up by manifest");
+    if (text === null)
+      throw new DeployError(
+        EXIT.CONFIG,
+        "the server has no deployment record yet; nothing to back up by manifest",
+      );
     const m = parseManifest(text, { label: "server manifest" });
     const snapDir = join(ctx.work, "snapshot");
-    const remote = await snapshot(ctx.t, ctx.root, Object.keys(m.files).sort(), snapDir, "read production");
+    const remote = await snapshot(
+      ctx.t,
+      ctx.root,
+      Object.keys(m.files).sort(),
+      snapDir,
+      "read production",
+    );
     const entries = Object.fromEntries(Object.entries(remote).filter(([, h]) => h !== null));
     const id = `manual-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}`;
     ctx.release = id;

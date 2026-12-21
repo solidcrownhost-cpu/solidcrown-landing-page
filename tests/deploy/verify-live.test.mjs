@@ -57,7 +57,9 @@ test("healthy site: every manifest file is requested and compared, exit 0", asyn
 });
 
 test("checksum mismatch is an integrity failure (exit 1), not a connectivity failure", async () => {
-  const s = await serve((p, n, req, res) => p === "js/main.js" && (res.writeHead(200).end("tampered"), true));
+  const s = await serve(
+    (p, n, req, res) => p === "js/main.js" && (res.writeHead(200).end("tampered"), true),
+  );
   const r = await run(s.base, ...fast);
   assert.equal(r.code, 1);
   assert.match(r.out, /stale \(1\)[\s\S]*js\/main\.js/);
@@ -66,21 +68,27 @@ test("checksum mismatch is an integrity failure (exit 1), not a connectivity fai
 });
 
 test("HTTP 404 on a file is reported as missing (exit 1)", async () => {
-  const s = await serve((p, n, req, res) => p === "about.html" && (res.writeHead(404).end("x"), true));
+  const s = await serve(
+    (p, n, req, res) => p === "about.html" && (res.writeHead(404).end("x"), true),
+  );
   const r = await run(s.base, ...fast);
   assert.equal(r.code, 1);
   assert.match(r.out, /missing \(1\)[\s\S]*about\.html/);
 });
 
 test("a file that is publicly readable but should not be (.htaccess) fails", async () => {
-  const s = await serve((p, n, req, res) => p === ".htaccess" && (res.writeHead(200).end("Options"), true));
+  const s = await serve(
+    (p, n, req, res) => p === ".htaccess" && (res.writeHead(200).end("Options"), true),
+  );
   const r = await run(s.base, ...fast);
   assert.equal(r.code, 1);
   assert.match(r.out, /\.htaccess is publicly readable/);
 });
 
 test("persistent HTTP 500 on one file: limited retries, reported as unavailable (exit 3), never as success", async () => {
-  const s = await serve((p, n, req, res) => p === "contact.html" && (res.writeHead(500).end("boom"), true));
+  const s = await serve(
+    (p, n, req, res) => p === "contact.html" && (res.writeHead(500).end("boom"), true),
+  );
   const r = await run(s.base, ...fast, "--retries", "2");
   assert.equal(r.code, 3, r.out);
   assert.equal(s.hits["contact.html"], 3, "1 attempt + 2 retries, no more");
@@ -89,7 +97,9 @@ test("persistent HTTP 500 on one file: limited retries, reported as unavailable 
 });
 
 test("a transient 503 is retried and then passes", async () => {
-  const s = await serve((p, n, req, res) => p === "css/base.css" && n === 1 && (res.writeHead(503).end("busy"), true));
+  const s = await serve(
+    (p, n, req, res) => p === "css/base.css" && n === 1 && (res.writeHead(503).end("busy"), true),
+  );
   const r = await run(s.base, ...fast);
   assert.equal(r.code, 0, r.out);
   assert.equal(s.hits["css/base.css"], 2);
@@ -104,7 +114,9 @@ test("unreachable server: preflight fails immediately, no file is checked (exit 
 });
 
 test("slow responses beyond the request timeout fail the preflight as a timeout (exit 3)", async () => {
-  const s = await serve((p, n, req, res) => setTimeout(() => res.writeHead(200).end("late"), 3000) && true);
+  const s = await serve(
+    (p, n, req, res) => setTimeout(() => res.writeHead(200).end("late"), 3000) && true,
+  );
   const r = await run(s.base, "--request-timeout-ms", "400", "--delay-ms", "0");
   assert.equal(r.code, 3);
   assert.match(r.out, /timeout/);
@@ -113,7 +125,16 @@ test("slow responses beyond the request timeout fail the preflight as a timeout 
 
 test("connection that dies half-way: stops after the consecutive-failure limit (exit 3)", async () => {
   const s = await serve((p, n, req, res, total) => total > 12 && (req.socket.destroy(), true));
-  const r = await run(s.base, ...fast, "--max-consecutive-failures", "4", "--retries", "0", "--concurrency", "1");
+  const r = await run(
+    s.base,
+    ...fast,
+    "--max-consecutive-failures",
+    "4",
+    "--retries",
+    "0",
+    "--concurrency",
+    "1",
+  );
   assert.equal(r.code, 3, r.out);
   assert.match(r.out, /stopped after 4 unavailable requests in a row/);
   assert.match(r.out, /not checked/);
@@ -122,7 +143,20 @@ test("connection that dies half-way: stops after the consecutive-failure limit (
 });
 
 test("time budget: unchecked files are counted and the result is a failure (exit 4)", async () => {
-  const s = await serve((p, n, req, res) => setTimeout(() => res.writeHead(200).end(readFileSync(join(rel.stageDir, p === "" ? "index.html" : p in rel.hashes ? p : "index.html"))), 250) && true);
+  const s = await serve(
+    (p, n, req, res) =>
+      setTimeout(
+        () =>
+          res
+            .writeHead(200)
+            .end(
+              readFileSync(
+                join(rel.stageDir, p === "" ? "index.html" : p in rel.hashes ? p : "index.html"),
+              ),
+            ),
+        250,
+      ) && true,
+  );
   const r = await run(s.base, "--budget-seconds", "2", "--concurrency", "2", "--delay-ms", "0");
   assert.equal(r.code, 4, r.out);
   assert.match(r.out, /time budget of 2 s exceeded; \d+ file\(s\) were not checked/);
@@ -145,6 +179,8 @@ test("integrity problems win over connectivity problems in the exit code, and bo
 test("an invalid manifest is a usage error (exit 2)", async () => {
   const bad = join(dir, "bad.json");
   writeFileSync(bad, "{nope");
-  const code = await new Promise((res) => spawn(process.execPath, [VERIFY, bad, "http://127.0.0.1:9/"]).on("close", res));
+  const code = await new Promise((res) =>
+    spawn(process.execPath, [VERIFY, bad, "http://127.0.0.1:9/"]).on("close", res),
+  );
   assert.equal(code, 2);
 });

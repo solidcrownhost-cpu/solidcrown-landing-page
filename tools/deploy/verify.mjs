@@ -12,5 +12,9 @@ if (!file) {
 }
 const manifest = parseManifest(readFileSync(file, "utf8"));
 const r = await makeVerifier({ base, attempts: 2, delayMs: 5000 })({ manifest, mode: "full" });
-console.log(r.ok ? `✔ ${base} matches ${manifest.release} and all critical routes work` : `✖ verification failed:\n  ${r.problems.join("\n  ")}`);
+console.log(
+  r.ok
+    ? `✔ ${base} matches ${manifest.release} and all critical routes work`
+    : `✖ verification failed:\n  ${r.problems.join("\n  ")}`,
+);
 process.exit(r.ok ? 0 : 1);

@@ -7,7 +7,8 @@ import { sleep } from "./lib.mjs";
 
 const SAFE = /^[A-Za-z0-9._\-/@+~=,: ]+$/;
 const q = (p) => {
-  if (!SAFE.test(p) || p.includes('"') || p.includes("\n")) throw new Error(`unsafe path for sftp: ${JSON.stringify(p).slice(0, 80)}`);
+  if (!SAFE.test(p) || p.includes('"') || p.includes("\n"))
+    throw new Error(`unsafe path for sftp: ${JSON.stringify(p).slice(0, 80)}`);
   return `"${p}"`;
 };
 const isMissing = (s) => /no such file|not found|does not exist/i.test(s);
@@ -24,17 +25,28 @@ export class Sftp {
     const c = this.cfg;
     return [
       "-q",
-      "-P", String(c.port),
-      "-i", c.keyFile,
-      "-o", "BatchMode=yes",
-      "-o", "IdentitiesOnly=yes",
-      "-o", "StrictHostKeyChecking=yes",
-      "-o", `UserKnownHostsFile=${c.knownHostsFile}`,
-      "-o", "GlobalKnownHostsFile=/dev/null",
-      "-o", "ConnectTimeout=30",
-      "-o", "ServerAliveInterval=15",
-      "-o", "ServerAliveCountMax=4",
-      "-b", "-",
+      "-P",
+      String(c.port),
+      "-i",
+      c.keyFile,
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "IdentitiesOnly=yes",
+      "-o",
+      "StrictHostKeyChecking=yes",
+      "-o",
+      `UserKnownHostsFile=${c.knownHostsFile}`,
+      "-o",
+      "GlobalKnownHostsFile=/dev/null",
+      "-o",
+      "ConnectTimeout=30",
+      "-o",
+      "ServerAliveInterval=15",
+      "-o",
+      "ServerAliveCountMax=4",
+      "-b",
+      "-",
       `${c.user}@${c.host}`,
     ];
   }
@@ -85,7 +97,11 @@ export class Sftp {
     let pending = pairs;
     let absent = [];
     for (let round = 0; round < 3; round++) {
-      await this.exec(pending.map(([r, l]) => `-get ${q(r)} ${q(l)}`), label, { retries: 1 });
+      await this.exec(
+        pending.map(([r, l]) => `-get ${q(r)} ${q(l)}`),
+        label,
+        { retries: 1 },
+      );
       const missing = pending.filter(([, l]) => !existsSync(l));
       if (!missing.length) return { absent };
       // A missing local file is either absent on the server or a transfer failure: ask the server.
@@ -105,12 +121,20 @@ export class Sftp {
       pending = missing.filter(([r]) => exists.has(r));
       if (!pending.length) return { absent };
     }
-    throw new Error(`${label}: files could not be downloaded: ${pending.map(([r]) => r).slice(0, 3).join(", ")}`);
+    throw new Error(
+      `${label}: files could not be downloaded: ${pending
+        .map(([r]) => r)
+        .slice(0, 3)
+        .join(", ")}`,
+    );
   }
 
   async putMany(pairs, label = "upload", { chunk = 40 } = {}) {
     for (let i = 0; i < pairs.length; i += chunk)
-      await this.exec(pairs.slice(i, i + chunk).map(([l, r]) => `put ${q(l)} ${q(r)}`), label);
+      await this.exec(
+        pairs.slice(i, i + chunk).map(([l, r]) => `put ${q(l)} ${q(r)}`),
+        label,
+      );
   }
 
   /** mkdir -p (each level; "already exists" is ignored). */
@@ -118,9 +142,12 @@ export class Sftp {
     const all = new Set();
     for (const d of dirs) {
       const parts = d.split("/");
-      for (let i = d.startsWith("/") ? 2 : 1; i <= parts.length; i++) all.add(parts.slice(0, i).join("/"));
+      for (let i = d.startsWith("/") ? 2 : 1; i <= parts.length; i++)
+        all.add(parts.slice(0, i).join("/"));
     }
-    const list = [...all].filter((d) => d && d !== "." && d !== "/").sort((a, b) => a.split("/").length - b.split("/").length || (a < b ? -1 : 1));
+    const list = [...all]
+      .filter((d) => d && d !== "." && d !== "/")
+      .sort((a, b) => a.split("/").length - b.split("/").length || (a < b ? -1 : 1));
     const lines = list.map((d) => `-mkdir ${q(d)}`);
     if (mode) for (const d of dirs) lines.push(`chmod ${mode} ${q(d)}`);
     if (lines.length) await this.exec(lines, "mkdir");
@@ -136,10 +163,18 @@ export class Sftp {
   }
 
   async rm(paths, label = "delete") {
-    if (paths.length) await this.exec(paths.map((p) => `rm ${q(p)}`), label);
+    if (paths.length)
+      await this.exec(
+        paths.map((p) => `rm ${q(p)}`),
+        label,
+      );
   }
   async rmTolerant(paths, label = "delete") {
-    if (paths.length) await this.exec(paths.map((p) => `-rm ${q(p)}`), label);
+    if (paths.length)
+      await this.exec(
+        paths.map((p) => `-rm ${q(p)}`),
+        label,
+      );
   }
   async rmdir(dir) {
     await this.exec([`-rmdir ${q(dir)}`], "rmdir");

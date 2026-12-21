@@ -1,7 +1,9 @@
-# Solid Crown CI/CD v2
-#   • every push and pull request: CI only (no secrets, read-only token)
-#   • push to main, CI green: deploy that exact release over SFTP with private backup, drift detection,
-#     journaled upload, verification and automatic rollback (tools/deploy/), then keep it for rollback.
+# Solid Crown CI/CD v2 — three jobs:
+#   1. Validate  every push and pull request: static checks, deployment safety tests and browser QA run in
+#                parallel (scripts/ci-validate.sh). No secrets, read-only token.
+#   2. Build     the release ZIP, manifest and checksum (the exact bytes that will be deployed).
+#   3. Deploy    push to main only, protected environment: private backup, drift detection, journaled upload,
+#                verification and automatic rollback (tools/deploy/), then release retention and notification.
 # Manual operations (rollback, recover, backup) live in ops.yml and share the same production lock.
 name: CI/CD
 
@@ -20,75 +22,16 @@ env:
   AXE_CORE_VERSION: "4.14.0"
 
 jobs:
-  checks:
-    name: Checks (stamps, Arabic pages, lint, deploy safety tests)
+  validate:
+    name: Validate
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     concurrency:
-      group: checks-${{ github.ref }}
+      group: validate-${{ github.ref }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     outputs:
-      deploy_tests: ${{ steps.deploy_tests.outputs.summary }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-
-      - name: Install dependencies (lockfile)
-        run: npm ci --ignore-scripts --no-audit --no-fund
-
-      - name: Refresh CSS/JS cache hashes and Arabic pages
-        run: |
-          npm run --silent stamp
-          npm run --silent i18n
-          if ! git diff --quiet; then
-            echo "::error::Committed pages are out of date. Run 'npm run stamp && npm run i18n' (scripts/push.sh does this) and commit."
-            git --no-pager diff --stat
-            exit 1
-          fi
-
-      - name: Validate stamps, translations, ESLint, Prettier
-        run: npm run --silent check
-
-      - name: Workflow security lint (pinned actions, permissions, secret scope)
-        run: npm run --silent lint:workflows
-
-      - name: Make sure sshd is available for the real-OpenSSH tests
-        run: command -v /usr/sbin/sshd >/dev/null || sudo apt-get install -y --no-install-recommends openssh-server
-
-      - name: Deployment safety tests (simulated SFTP and real OpenSSH on localhost)
-        id: deploy_tests
-        run: |
-          set -o pipefail
-          npm run --silent test:deploy 2>&1 | tee "$RUNNER_TEMP/deploy-tests.log" | grep -E '^(✖|ℹ (tests|pass|fail))' || true
-          pass="$(sed -n 's/^ℹ pass //p' "$RUNNER_TEMP/deploy-tests.log" | tail -1)"
-          fail="$(sed -n 's/^ℹ fail //p' "$RUNNER_TEMP/deploy-tests.log" | tail -1)"
-          echo "summary=${pass:-0} passed, ${fail:-?} failed" >> "$GITHUB_OUTPUT"
-          [ "${fail:-1}" = "0" ] && [ "${pass:-0}" -gt 0 ]
-
-      - name: Dependency audit (production dependencies must be clean)
-        run: npm audit --omit=dev --audit-level=high
-
-      - name: Dependency audit (development tools, informational)
-        continue-on-error: true
-        run: npm audit || true
-
-  qa:
-    name: Browser QA
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    concurrency:
-      group: qa-${{ github.ref }}
-      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
-    outputs:
-      summary: ${{ steps.qa.outputs.summary }}
+      deploy_tests: ${{ steps.validate.outputs.deploy_tests }}
+      qa: ${{ steps.validate.outputs.qa }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -126,27 +69,20 @@ jobs:
             "$RUNNER_TEMP/qa-tools/node_modules/.bin/playwright" install --with-deps chromium
           fi
 
-      - name: Browser QA (local server on :8765)
-        id: qa
+      - name: Static checks, deployment safety tests and browser QA (in parallel)
+        id: validate
         env:
           SC_TOOLS: ${{ runner.temp }}/qa-tools/node_modules
-        run: |
-          set -o pipefail
-          node tools/dev-server.mjs 8765 > "$RUNNER_TEMP/server.log" 2>&1 &
-          for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:8765/ && break; sleep 1; done
-          npm test 2>&1 | tee "$RUNNER_TEMP/qa.log" | grep -E '^  FAIL|^TOTAL FAILURES' || true
-          pass="$(grep -c '^  PASS' "$RUNNER_TEMP/qa.log" || true)"
-          fail="$(grep -c '^  FAIL' "$RUNNER_TEMP/qa.log" || true)"
-          echo "summary=$pass passed, $fail failed" >> "$GITHUB_OUTPUT"
-          grep -q '^TOTAL FAILURES: 0' "$RUNNER_TEMP/qa.log"
+          VALIDATE_LOG_DIR: ${{ runner.temp }}/validate
+        run: scripts/ci-validate.sh
 
-  release:
-    name: Build release
-    needs: [checks, qa]
+  build:
+    name: Build
+    needs: [validate]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
-      name: ${{ steps.release.outputs.name }}
+      release: ${{ steps.release.outputs.name }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -184,13 +120,16 @@ jobs:
           retention-days: 90
 
   deploy:
-    name: Deploy to production
-    needs: [checks, qa, release]
+    name: Deploy
+    needs: [validate, build]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
+    # contents: write publishes the GitHub Release kept for rollback; issues: write reports failures.
+    # The SFTP secrets are only handed to the two steps that need them (never to third-party actions).
     permissions:
-      contents: read
+      contents: write
+      issues: write
     environment:
       name: solidcrown-landing-page-production
       url: https://solidcrown.online
@@ -200,15 +139,13 @@ jobs:
       group: production-solidcrown-online
       cancel-in-progress: false
     env:
-      RELEASE: ${{ needs.release.outputs.name }}
-      TEST_SUMMARY: "browser QA ${{ needs.qa.outputs.summary }}; deployment safety tests ${{ needs.checks.outputs.deploy_tests }}"
+      RELEASE: ${{ needs.build.outputs.release }}
+      TEST_SUMMARY: "browser QA ${{ needs.validate.outputs.qa }}; deployment safety tests ${{ needs.validate.outputs.deploy_tests }}"
       # Spaceship SFTP host keys, confirmed independently (recorded 2026-11-16, re-scanned 2026-12-21).
       PINNED_HOST_FINGERPRINTS: >-
         SHA256:OgUt0Kytf6rDa7dSbl95lk9D4v3dpWXD8pSXhNgMQ8c
         SHA256:QWH0aUYDrppt1C3r7Qx/f03Q4o2Hlz5AdJ2z8x/1BeM
         SHA256:AG9YpxR6hgw4z/BCsNs4MaP9XSkqxUVapvU7mzF+V8s
-    outputs:
-      deployed: ${{ steps.head.outputs.skip != 'true' && steps.deploy.outcome == 'success' }}
     steps:
       - name: Checkout (deployment tools)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -292,45 +229,24 @@ jobs:
         if: always()
         run: rm -rf "$RUNNER_TEMP/ssh"
 
-  record-release:
-    name: Keep release for rollback
-    needs: [release, deploy]
-    if: needs.deploy.outputs.deployed == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    env:
-      RELEASE: ${{ needs.release.outputs.name }}
-    steps:
-      - name: Download the deployed release
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ env.RELEASE }}
-          path: release
-
-      - name: Publish GitHub Release (public website files only)
+      - name: Keep the release for rollback (GitHub Release, public website files only)
+        id: record
+        if: steps.head.outputs.skip != 'true' && steps.deploy.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$RELEASE" release/* \
+          mkdir -p "$RUNNER_TEMP/keep"
+          cp "$RUNNER_TEMP/release/$RELEASE".* "$RUNNER_TEMP/keep/"
+          gh release create "$RELEASE" "$RUNNER_TEMP"/keep/* \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "$RELEASE" \
             --notes "Deployed to https://solidcrown.online from ${GITHUB_SHA::7}. Rollback: run the 'Production operations' workflow (action: rollback), or scripts/rollback.sh."
 
-  notify:
-    name: Notify
-    needs: [deploy, record-release]
-    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.deploy.result != 'skipped'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      issues: write
-    steps:
-      - name: Failure issue / success clean-up (no secrets involved)
+      - name: Notify (failure issue / success clean-up, no secrets involved)
+        if: always() && steps.head.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          RESULT: ${{ needs.deploy.result }}
+          RESULT: ${{ job.status }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           title="Production deployment failed"

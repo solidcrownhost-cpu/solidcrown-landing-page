@@ -26,11 +26,11 @@ machinery (`.github/`, `tools/deploy/`, `scripts/`) need `--pipeline` and also r
 
 ## CI/CD v2
 
-| Trigger                  | What runs                                                                                                 |
-| ------------------------ | --------------------------------------------------------------------------------------------------------- |
-| Any branch, pull request | CI only: checks, browser QA, release build. No secrets, read-only token.                                  |
-| Push to `main`           | CI, then automatic deployment of that exact release, live verification, GitHub Release kept for rollback. |
-| Manual (`ops.yml`)       | rollback · recover · backup · break-stale-lock, through the same engine, lock and concurrency group.      |
+| Trigger                  | What runs                                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| Any branch, pull request | CI only: **Validate** (static checks, deployment tests and browser QA in parallel) and **Build**. No secrets. |
+| Push to `main`           | **Deploy** that exact release, live verification, GitHub Release kept for rollback, failure notification.     |
+| Manual (`ops.yml`)       | rollback · recover · backup · break-stale-lock, through the same engine, lock and concurrency group.          |
 
 **What a deployment does** (`tools/deploy/`, no remote shell, SFTP only):
 

@@ -19,7 +19,7 @@ favicon.ico
 .vscode/
 
 # Deployment packages
-deploy/
+/deploy/
 
 # Generated Arabic pages (tools/build-i18n.mjs)
 ar/

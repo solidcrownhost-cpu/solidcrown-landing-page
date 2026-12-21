@@ -11,7 +11,15 @@ import { FAKE_BIN } from "./helpers.mjs";
 const [stageDir] = process.argv.slice(2);
 const srv = { path: (p) => join(process.env.FAKE_ROOT, ROOT, p) };
 await deploy({
-  t: new Sftp({ host: "h", port: 1, user: "u", keyFile: "k", knownHostsFile: "kh", bin: FAKE_BIN, retryDelayMs: 0 }),
+  t: new Sftp({
+    host: "h",
+    port: 1,
+    user: "u",
+    keyFile: "k",
+    knownHostsFile: "kh",
+    bin: FAKE_BIN,
+    retryDelayMs: 0,
+  }),
   root: ROOT,
   state: STATE,
   work: mkdtempSync(join(tmpdir(), "sc-crash-")),

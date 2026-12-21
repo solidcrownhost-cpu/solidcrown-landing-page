@@ -52,7 +52,8 @@ export function safeRelPath(p) {
   // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001f\u007f\\]/.test(p)) throw new Error("control or backslash character");
   if (p !== p.normalize("NFC")) throw new Error("non-normalized unicode");
-  if (p.startsWith("/") || p.startsWith("~") || /^[A-Za-z]:/.test(p)) throw new Error("absolute path");
+  if (p.startsWith("/") || p.startsWith("~") || /^[A-Za-z]:/.test(p))
+    throw new Error("absolute path");
   if (/%[0-9a-f]{2}/i.test(p)) throw new Error("percent-encoded path");
   const parts = p.split("/");
   if (parts.some((s) => s === "" || s === "." || s === ".." || s !== s.trim()))
@@ -73,8 +74,10 @@ export function cleanRemoteDir(p, what) {
   return trimmed;
 }
 
-const dirname = (p) => (p.lastIndexOf("/") <= 0 ? (p.startsWith("/") ? "/" : ".") : p.slice(0, p.lastIndexOf("/")));
-export const joinRemote = (root, rel) => (root === "." ? rel : root === "/" ? "/" + rel : `${root}/${rel}`);
+const dirname = (p) =>
+  p.lastIndexOf("/") <= 0 ? (p.startsWith("/") ? "/" : ".") : p.slice(0, p.lastIndexOf("/"));
+export const joinRemote = (root, rel) =>
+  root === "." ? rel : root === "/" ? "/" + rel : `${root}/${rel}`;
 
 /**
  * Private state directory (backups, previous manifest, journal, lock). It must live OUTSIDE the
@@ -82,7 +85,8 @@ export const joinRemote = (root, rel) => (root === "." ? rel : root === "/" ? "/
  */
 export function resolveStateDir(remoteRoot, explicit) {
   const root = cleanRemoteDir(remoteRoot, "SFTP_REMOTE_PATH");
-  if (root === "/" || root === ".") throw new DeployError(EXIT.CONFIG, "SFTP_REMOTE_PATH must be the site directory");
+  if (root === "/" || root === ".")
+    throw new DeployError(EXIT.CONFIG, "SFTP_REMOTE_PATH must be the site directory");
   const state = explicit?.trim()
     ? cleanRemoteDir(explicit, "SFTP_STATE_PATH")
     : joinRemote(dirname(root), ".solidcrown-deploy");
@@ -116,7 +120,9 @@ export function parseManifest(text, { label = "manifest" } = {}) {
     try {
       safeRelPath(path);
     } catch (e) {
-      throw new Error(`${label}: unsafe path ${JSON.stringify(path).slice(0, 80)} (${e.message})`, { cause: e });
+      throw new Error(`${label}: unsafe path ${JSON.stringify(path).slice(0, 80)} (${e.message})`, {
+        cause: e,
+      });
     }
     if (typeof hash !== "string" || !/^[0-9a-f]{64}$/.test(hash))
       throw new Error(`${label}: invalid SHA-256 for ${path}`);
@@ -127,7 +133,8 @@ export function parseManifest(text, { label = "manifest" } = {}) {
   }
   const n = Object.keys(files).length;
   if (n < 50 || n > 5000) throw new Error(`${label}: implausible file count (${n})`);
-  for (const f of REQUIRED_FILES) if (!(f in files)) throw new Error(`${label}: required file missing (${f})`);
+  for (const f of REQUIRED_FILES)
+    if (!(f in files)) throw new Error(`${label}: required file missing (${f})`);
   return { release: m.release, files };
 }
 
@@ -157,7 +164,10 @@ export function verifyStage(stageDir, manifest) {
     if (!staged.includes(f)) problems.push(`missing from release: ${f}`);
     else if (sha256File(join(stageDir, f)) !== h) problems.push(`hash mismatch: ${f}`);
   }
-  if (problems.length) throw new Error(`release files do not match the manifest:\n  ${problems.slice(0, 20).join("\n  ")}`);
+  if (problems.length)
+    throw new Error(
+      `release files do not match the manifest:\n  ${problems.slice(0, 20).join("\n  ")}`,
+    );
 }
 
 /** Upload order: assets first, build.json last (it advertises the release). */
@@ -185,7 +195,14 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** The exact set of website files a release contains (shared by tools/release.mjs and the planner). */
 export function collectSiteFiles(root) {
-  const TOP = ["favicon.ico", "robots.txt", "sitemap.xml", "site.webmanifest", ".htaccess", "build.json"];
+  const TOP = [
+    "favicon.ico",
+    "robots.txt",
+    "sitemap.xml",
+    "site.webmanifest",
+    ".htaccess",
+    "build.json",
+  ];
   const walk = (dir) =>
     readdirSync(join(root, dir)).flatMap((f) => {
       const rel = `${dir}/${f}`;

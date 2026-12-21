@@ -11,7 +11,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const UNTRUSTED = /\$\{\{\s*(github\.head_ref|github\.event\.(pull_request\.(title|body|head\.(ref|label))|issue\.(title|body)|comment\.body|head_commit\.(message|author)|commits|inputs\.[A-Za-z_]+))/;
+const UNTRUSTED =
+  /\$\{\{\s*(github\.head_ref|github\.event\.(pull_request\.(title|body|head\.(ref|label))|issue\.(title|body)|comment\.body|head_commit\.(message|author)|commits|inputs\.[A-Za-z_]+))/;
 
 export function lintWorkflow(text, name = "workflow") {
   const problems = [];
@@ -20,12 +21,17 @@ export function lintWorkflow(text, name = "workflow") {
 
   if (!/^permissions:/m.test(text)) err(1, "no top-level permissions block (least privilege)");
   if (/permissions:\s*write-all/.test(text)) err(1, "permissions: write-all is not allowed");
-  if (/^\s{2,}pull_request_target\s*:/m.test(text) || /\bpull_request_target\b/.test(text.split("jobs:")[0])) err(1, "pull_request_target is not allowed");
+  if (
+    /^\s{2,}pull_request_target\s*:/m.test(text) ||
+    /\bpull_request_target\b/.test(text.split("jobs:")[0])
+  )
+    err(1, "pull_request_target is not allowed");
   if (/^\s{2,}workflow_run\s*:/m.test(text)) err(1, "workflow_run is not allowed");
 
   lines.forEach((l, i) => {
     const m = l.match(/^\s*-?\s*uses:\s*([^\s#]+)/);
-    if (m && !m[1].startsWith("./") && !/@[0-9a-f]{40}$/.test(m[1])) err(i + 1, `action not pinned to a commit SHA: ${m[1]}`);
+    if (m && !m[1].startsWith("./") && !/@[0-9a-f]{40}$/.test(m[1]))
+      err(i + 1, `action not pinned to a commit SHA: ${m[1]}`);
   });
 
   // Job blocks (2-space indented keys under jobs:)
@@ -41,18 +47,26 @@ export function lintWorkflow(text, name = "workflow") {
     const block = lines.slice(j.from, j.to).join("\n");
     const usesSecrets = /\$\{\{\s*secrets\.(?!GITHUB_TOKEN)/.test(block);
     if (usesSecrets) {
-      if (!/^ {4}environment:/m.test(block)) err(j.from + 1, `job "${j.id}" uses secrets without a protected environment`);
-      if (!/refs\/heads\/main/.test(block)) err(j.from + 1, `job "${j.id}" uses secrets but is not restricted to the main branch`);
-      if (!/cancel-in-progress:\s*false/.test(block)) err(j.from + 1, `job "${j.id}" uses secrets: concurrency must set cancel-in-progress: false`);
+      if (!/^ {4}environment:/m.test(block))
+        err(j.from + 1, `job "${j.id}" uses secrets without a protected environment`);
+      if (!/refs\/heads\/main/.test(block))
+        err(j.from + 1, `job "${j.id}" uses secrets but is not restricted to the main branch`);
+      if (!/cancel-in-progress:\s*false/.test(block))
+        err(
+          j.from + 1,
+          `job "${j.id}" uses secrets: concurrency must set cancel-in-progress: false`,
+        );
     }
-    if (/^ {4}environment:/m.test(block) && /cancel-in-progress:\s*true/.test(block)) err(j.from + 1, `job "${j.id}": a production job must not be cancellable`);
+    if (/^ {4}environment:/m.test(block) && /cancel-in-progress:\s*true/.test(block))
+      err(j.from + 1, `job "${j.id}": a production job must not be cancellable`);
   }
 
   // checkout must not persist credentials
   lines.forEach((l, i) => {
     if (/uses:\s*actions\/checkout@/.test(l)) {
       const next = lines.slice(i + 1, i + 6).join("\n");
-      if (!/persist-credentials:\s*false/.test(next)) err(i + 1, "actions/checkout without persist-credentials: false");
+      if (!/persist-credentials:\s*false/.test(next))
+        err(i + 1, "actions/checkout without persist-credentials: false");
     }
   });
 
@@ -63,15 +77,22 @@ export function lintWorkflow(text, name = "workflow") {
     const indent = m[1].length;
     const body = [m[2]];
     let k = i + 1;
-    while (k < lines.length && (lines[k].trim() === "" || lines[k].search(/\S/) > indent)) body.push(lines[k++]);
-    body.forEach((b, o) => UNTRUSTED.test(b) && err(i + 1 + o, "untrusted event data inside a shell script (pass it through env: instead)"));
+    while (k < lines.length && (lines[k].trim() === "" || lines[k].search(/\S/) > indent))
+      body.push(lines[k++]);
+    body.forEach(
+      (b, o) =>
+        UNTRUSTED.test(b) &&
+        err(i + 1 + o, "untrusted event data inside a shell script (pass it through env: instead)"),
+    );
   }
   return problems;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dir = fileURLToPath(new URL("../../.github/workflows/", import.meta.url));
-  const all = readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).flatMap((f) => lintWorkflow(readFileSync(join(dir, f), "utf8"), f));
+  const all = readdirSync(dir)
+    .filter((f) => /\.ya?ml$/.test(f))
+    .flatMap((f) => lintWorkflow(readFileSync(join(dir, f), "utf8"), f));
   if (all.length) {
     console.error("✖ Workflow security lint:\n  " + all.join("\n  "));
     process.exit(1);

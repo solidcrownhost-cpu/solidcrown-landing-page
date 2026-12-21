@@ -21,7 +21,8 @@ before(async () => {
     const file = path.endsWith("/") ? path + "index.html" : path;
     if (hidePage === file || file === ".htaccess" || !(file in rel.hashes)) {
       res.writeHead(file === ".htaccess" ? 403 : 404).end("no");
-    } else res.writeHead(200).end(tamper === file ? "tampered" : readFileSync(join(rel.stageDir, file)));
+    } else
+      res.writeHead(200).end(tamper === file ? "tampered" : readFileSync(join(rel.stageDir, file)));
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   base = `http://127.0.0.1:${server.address().port}/`;
@@ -56,7 +57,10 @@ test("the release marker in build.json must match", async () => {
 
 test("an unreachable site fails fast instead of checking every file", async () => {
   const t0 = Date.now();
-  const v = await makeVerifier({ base: "http://127.0.0.1:9/", attempts: 1 })({ manifest, mode: "full" });
+  const v = await makeVerifier({ base: "http://127.0.0.1:9/", attempts: 1 })({
+    manifest,
+    mode: "full",
+  });
   assert.equal(v.ok, false);
   assert.match(v.problems[0], /unreachable/);
   assert.equal(v.kind, "connectivity");
@@ -65,7 +69,12 @@ test("an unreachable site fails fast instead of checking every file", async () =
 
 test("the verification deadline leaves time for a rollback", async () => {
   const t0 = Date.now();
-  const v = await makeVerifier({ base: "http://127.0.0.1:9/", attempts: 3, delayMs: 30000, deadline: Date.now() + 1000 })({ manifest, mode: "routes" });
+  const v = await makeVerifier({
+    base: "http://127.0.0.1:9/",
+    attempts: 3,
+    delayMs: 30000,
+    deadline: Date.now() + 1000,
+  })({ manifest, mode: "routes" });
   assert.equal(v.ok, false);
   assert.ok(Date.now() - t0 < 8000, "no long waits once the deadline is near");
 });
@@ -74,14 +83,29 @@ test("forward verification always leaves time for a rollback; rollback verificat
   const now = 1_000_000;
   const at = (sec) => now + sec * 1000;
   assert.equal(verificationBudgetSeconds({ deadline: at(1080), now }), 600, "capped");
-  assert.equal(verificationBudgetSeconds({ deadline: at(400), now }), 100, "400 s left → 100 s for verification, 300 s reserved");
-  assert.ok(verificationBudgetSeconds({ deadline: at(310), now }) < 30, "almost nothing left → verification is refused");
-  assert.equal(verificationBudgetSeconds({ deadline: at(10), now, rollback: true }), 300, "rollback verification is never starved");
+  assert.equal(
+    verificationBudgetSeconds({ deadline: at(400), now }),
+    100,
+    "400 s left → 100 s for verification, 300 s reserved",
+  );
+  assert.ok(
+    verificationBudgetSeconds({ deadline: at(310), now }) < 30,
+    "almost nothing left → verification is refused",
+  );
+  assert.equal(
+    verificationBudgetSeconds({ deadline: at(10), now, rollback: true }),
+    300,
+    "rollback verification is never starved",
+  );
   assert.equal(verificationBudgetSeconds({ now }), 300, "no deadline → default budget");
 });
 
 test("an exhausted budget is reported as such, without contacting the site", async () => {
-  const v = await makeVerifier({ base: "http://127.0.0.1:9/", attempts: 1, deadline: Date.now() + 1000 })({ manifest, mode: "full" });
+  const v = await makeVerifier({
+    base: "http://127.0.0.1:9/",
+    attempts: 1,
+    deadline: Date.now() + 1000,
+  })({ manifest, mode: "full" });
   assert.equal(v.ok, false);
   assert.equal(v.kind, "budget");
 });

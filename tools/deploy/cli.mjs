@@ -40,14 +40,20 @@ const guard = { critical: false, interrupted: false };
 for (const sig of ["SIGINT", "SIGTERM"])
   process.on(sig, () => {
     guard.interrupted = true;
-    log("warn", guard.critical ? `${sig} received: finishing the production change safely before stopping` : `${sig} received: stopping before production is modified`);
+    log(
+      "warn",
+      guard.critical
+        ? `${sig} received: finishing the production change safely before stopping`
+        : `${sig} received: stopping before production is modified`,
+    );
   });
 
 const work = mkdtempSync(join(tmpdir(), "sc-deploy-"));
 process.on("exit", () => rmSync(work, { recursive: true, force: true }));
 
 async function main() {
-  if (!["deploy", "recover", "backup", "unlock"].includes(cmd)) throw new DeployError(EXIT.CONFIG, "usage: cli.mjs deploy|recover|backup|unlock …");
+  if (!["deploy", "recover", "backup", "unlock"].includes(cmd))
+    throw new DeployError(EXIT.CONFIG, "usage: cli.mjs deploy|recover|backup|unlock …");
   const { root, state } = resolveStateDir(need("SFTP_REMOTE_PATH"), process.env.SFTP_STATE_PATH);
   const site = process.env.SITE_URL || "https://solidcrown.online/";
   const t = new Sftp(
@@ -60,7 +66,15 @@ async function main() {
     },
     log,
   );
-  const base = { t, root, state, work, log, runId: process.env.GITHUB_RUN_ID ?? "local", verifyHttp: makeVerifier({ base: site, deadline: Date.now() + 18 * 60 * 1000 }) };
+  const base = {
+    t,
+    root,
+    state,
+    work,
+    log,
+    runId: process.env.GITHUB_RUN_ID ?? "local",
+    verifyHttp: makeVerifier({ base: site, deadline: Date.now() + 18 * 60 * 1000 }),
+  };
 
   if (cmd === "unlock") return void (await breakStaleLock({ ...base, force: flag("--force") }));
   if (cmd === "recover") {
@@ -76,9 +90,21 @@ async function main() {
   const report = await deploy({
     ...base,
     guard,
-    stageDir: opt("--stage") ?? (() => { throw new DeployError(EXIT.CONFIG, "--stage is required"); })(),
-    manifestText: readFileSync(opt("--manifest") ?? (() => { throw new DeployError(EXIT.CONFIG, "--manifest is required"); })(), "utf8"),
-    fallbackManifestText: opt("--fallback-manifest") ? readFileSync(opt("--fallback-manifest"), "utf8") : null,
+    stageDir:
+      opt("--stage") ??
+      (() => {
+        throw new DeployError(EXIT.CONFIG, "--stage is required");
+      })(),
+    manifestText: readFileSync(
+      opt("--manifest") ??
+        (() => {
+          throw new DeployError(EXIT.CONFIG, "--manifest is required");
+        })(),
+      "utf8",
+    ),
+    fallbackManifestText: opt("--fallback-manifest")
+      ? readFileSync(opt("--fallback-manifest"), "utf8")
+      : null,
     action: opt("--action") ?? "deploy",
     commit: opt("--commit") ?? process.env.GITHUB_SHA,
     url: site,
@@ -90,7 +116,11 @@ async function main() {
 
 function emit(report) {
   if (opt("--report")) writeFileSync(opt("--report"), JSON.stringify(report, null, 2));
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, renderSummary(report, { tests: process.env.TEST_SUMMARY }) + "\n");
+  if (process.env.GITHUB_STEP_SUMMARY)
+    appendFileSync(
+      process.env.GITHUB_STEP_SUMMARY,
+      renderSummary(report, { tests: process.env.TEST_SUMMARY }) + "\n",
+    );
   console.log(`\n${oneLine(report)}`);
 }
 
