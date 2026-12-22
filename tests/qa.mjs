@@ -1560,6 +1560,358 @@ section(
   await p.close();
 }
 
+/* -------------------------------------------------------------- our clients */
+section("our clients: home page section, seven logos, layout at every width");
+{
+  const LOGOS = [
+    "spimaco",
+    "amarox",
+    "tabuk-pharmaceuticals",
+    "arac-healthcare",
+    "madxia-pharmaceuticals",
+    "gulf-cooperation-council",
+    "blu-blu-north-coast",
+  ];
+  const TEXT = {
+    ar: ["عملاؤنا", "ثقة المؤسسات الرائدة", "نبني علاقات مستدامة مع عملائنا عبر مختلف القطاعات."],
+    en: [
+      "Our Clients",
+      "Trusted by Leading Organizations",
+      "Building lasting relationships across diverse industries.",
+    ],
+  };
+  for (const pre of ["", "en/"]) {
+    const L = pre ? "en" : "ar";
+    for (const w of [320, 375, 390, 480, 768, 1024, 1440, 1920]) {
+      const p = await browser.newPage({
+        viewport: { width: w, height: 900 },
+        reducedMotion: "reduce",
+      });
+      await p.goto(BASE + pre, { waitUntil: "networkidle" });
+      await p.locator("#clients").scrollIntoViewIfNeeded();
+      await p.waitForTimeout(250);
+      const m = await p.evaluate(() => {
+        const sec = document.getElementById("clients");
+        const vw = document.documentElement.clientWidth;
+        const cards = [...sec.querySelectorAll(".client-card")];
+        const rows = {};
+        cards.forEach((c) => {
+          const r = c.getBoundingClientRect();
+          (rows[Math.round(r.top)] ||= []).push(r);
+        });
+        const grid = sec.querySelector(".clients__grid").getBoundingClientRect();
+        const rowList = Object.values(rows);
+        const last = rowList.at(-1);
+        const lastCenter =
+          (Math.min(...last.map((r) => r.left)) + Math.max(...last.map((r) => r.right))) / 2;
+        const gridCenter = (grid.left + grid.right) / 2;
+        const imgs = cards.map((c) => {
+          const i = c.querySelector("img");
+          const a = i.getBoundingClientRect();
+          const b = c.getBoundingClientRect();
+          return {
+            src: i.getAttribute("src").replace(/^.*\//, "").replace(".webp", ""),
+            loaded: i.complete && i.naturalWidth > 0,
+            inside:
+              a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom,
+            distort: Math.abs(a.width / a.height - i.naturalWidth / i.naturalHeight) > 0.06,
+            fit: getComputedStyle(i).objectFit,
+            alt: i.getAttribute("alt"),
+            h: a.height,
+          };
+        });
+        const overlap = cards.some((c, i) =>
+          cards.some((d, j) => {
+            if (j <= i) return false;
+            const a = c.getBoundingClientRect();
+            const b = d.getBoundingClientRect();
+            return !(
+              a.right <= b.left + 0.5 ||
+              b.right <= a.left + 0.5 ||
+              a.bottom <= b.top + 0.5 ||
+              b.bottom <= a.top + 0.5
+            );
+          }),
+        );
+        const heads = [...sec.querySelectorAll(".clients__label, h2, .clients__lead")].map((e) =>
+          e.textContent.trim(),
+        );
+        return {
+          ovf: document.documentElement.scrollWidth - vw,
+          rows: rowList.map((r) => r.length),
+          heights: [...new Set(cards.map((c) => Math.round(c.getBoundingClientRect().height)))],
+          centered: Math.abs(lastCenter - gridCenter) < 2,
+          imgs,
+          overlap,
+          heads,
+          prev: sec.previousElementSibling?.id,
+          next: sec.nextElementSibling?.id,
+        };
+      });
+      const want = w >= 768 ? [4, 3] : [2, 2, 2, 1];
+      const order = m.imgs.map((i) => i.src);
+      const probs = [];
+      if (order.join() !== LOGOS.join()) probs.push("logo order " + order.join());
+      if (m.heads.join("|") !== TEXT[L].join("|")) probs.push("text " + m.heads.join("|"));
+      if (m.rows.join() !== want.join()) probs.push(`rows ${m.rows} expected ${want}`);
+      if (!m.centered) probs.push("last row not centred");
+      if (m.heights.length !== 1) probs.push("card heights differ " + m.heights);
+      if (m.ovf > 0) probs.push("horizontal overflow " + m.ovf);
+      if (m.overlap) probs.push("cards overlap");
+      if (m.imgs.some((i) => !i.loaded)) probs.push("logo failed to load");
+      if (m.imgs.some((i) => !i.inside)) probs.push("logo clipped");
+      if (m.imgs.some((i) => i.distort || i.fit !== "contain")) probs.push("logo distorted");
+      if (m.imgs.some((i) => i.h < 30))
+        probs.push("logo too small " + Math.min(...m.imgs.map((i) => i.h)));
+      if (m.prev !== "divisions" || m.next !== "why") probs.push(`position ${m.prev} → ${m.next}`);
+      ok(
+        probs.length === 0,
+        `${L}/ @${w}: clients section after divisions, rows ${m.rows.join("+")}, 7 logos fine${probs.length ? " | " + probs.join(" | ") : ""}`,
+      );
+      await p.close();
+    }
+    // Localized alt text for every logo, and the section exists only on the home page.
+    const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await p.goto(BASE + pre, { waitUntil: "networkidle" });
+    const alts = await p.evaluate(() =>
+      [...document.querySelectorAll(".client-card img")].map((i) => i.alt),
+    );
+    ok(
+      alts.length === 7 &&
+        alts.every((a) => (L === "ar" ? /^شعار [؀-ۿ ]+$/.test(a) : /^[\x20-\x7E]+ logo$/.test(a))),
+      `${L}/ localized alt text for all 7 logos (${alts.join(" | ")})`,
+    );
+    let leaks = 0;
+    for (const pg of PAGES.filter((x) => x !== "404.html" && !/index\.html$/.test(x))) {
+      if (pre ? !pg.startsWith("en/") : pg.startsWith("en/")) continue;
+      await p.goto(BASE + pg, { waitUntil: "domcontentloaded" });
+      leaks += await p.locator("#clients").count();
+    }
+    ok(leaks === 0, `${L}/ the clients section appears only on the home page`);
+    await p.close();
+  }
+  // Motion: entrance sequence, hover effects, reduced motion, no-JS fallback.
+  for (const pre of ["", "en/"]) {
+    const L = pre ? "en" : "ar";
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const p = await ctx.newPage();
+    const errs = [];
+    p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+    p.on("pageerror", (e) => errs.push(String(e)));
+    await p.goto(BASE + pre, { waitUntil: "networkidle" });
+    const pos = (sel, pseudo) =>
+      p.evaluate(
+        ([sel, pseudo]) => {
+          const e = document.querySelector(sel);
+          const cs = getComputedStyle(e, pseudo || null);
+          return {
+            o: +cs.opacity,
+            t: cs.transform,
+            d: cs.transitionDelay,
+            dur: cs.transitionDuration,
+          };
+        },
+        [sel, pseudo],
+      );
+    // Before the section enters the viewport everything starts hidden / collapsed.
+    const before = {
+      label: await pos(".clients__label > span"),
+      line: await pos(".clients__label", "::before"),
+      h2: await pos(".clients__head .h2"),
+      lead: await pos(".clients__lead"),
+      card: await pos(".clients__item:nth-child(1)"),
+      inview: await p.evaluate(() =>
+        document.getElementById("clients").classList.contains("is-inview"),
+      ),
+    };
+    ok(
+      !before.inview &&
+        before.label.o === 0 &&
+        before.h2.o === 0 &&
+        before.lead.o === 0 &&
+        before.card.o === 0 &&
+        /matrix\(0,/.test(before.line.t),
+      `${L}/ entrance: label, lines, heading, description and cards start hidden`,
+    );
+    await p.locator("#clients").scrollIntoViewIfNeeded();
+    await p.waitForFunction(() =>
+      document.getElementById("clients").classList.contains("is-inview"),
+    );
+    const d = await p.evaluate(() => {
+      const ms = (s) => (parseFloat(s) || 0) * (s.endsWith("ms") ? 1 : 1000);
+      const t = (el, pseudo) => {
+        const cs = getComputedStyle(el, pseudo || null);
+        return {
+          delay: ms(cs.transitionDelay.split(",")[0]),
+          dur: ms(cs.transitionDuration.split(",")[0]),
+        };
+      };
+      const items = [...document.querySelectorAll(".clients__item")].map((e) => t(e));
+      return {
+        line: t(document.querySelector(".clients__label"), "::before"),
+        label: t(document.querySelector(".clients__label > span")),
+        h2: t(document.querySelector(".clients__head .h2")),
+        lead: t(document.querySelector(".clients__lead")),
+        items,
+      };
+    });
+    const gaps = d.items.slice(1).map((x, i) => x.delay - d.items[i].delay);
+    ok(
+      d.line.dur >= 700 &&
+        d.line.dur <= 900 &&
+        d.h2.dur >= 500 &&
+        d.h2.dur <= 650 &&
+        d.items.every((x) => x.dur >= 500 && x.dur <= 650) &&
+        gaps.every((g) => g >= 80 && g <= 100) &&
+        d.label.delay === 0 &&
+        d.h2.delay > d.label.delay &&
+        d.lead.delay > d.h2.delay &&
+        d.items[0].delay > d.lead.delay,
+      `${L}/ entrance order: label+lines → heading → description → seven cards (stagger ${gaps[0]}ms)`,
+    );
+    await p.waitForTimeout(2600);
+    const after = await p.evaluate(() => ({
+      items: [...document.querySelectorAll(".clients__item")].map((e) => {
+        const cs = getComputedStyle(e);
+        return +cs.opacity === 1 && cs.transform === "none";
+      }),
+      line: getComputedStyle(document.querySelector(".clients__label"), "::before").transform,
+      h2: getComputedStyle(document.querySelector(".clients__head .h2")).opacity,
+    }));
+    ok(
+      after.items.length === 7 &&
+        after.items.every(Boolean) &&
+        after.line === "none" &&
+        after.h2 === "1",
+      `${L}/ after the entrance all seven cards, heading and gold lines are settled and static`,
+    );
+    // Hover: lift 4px, logo 1.05, gold corners extend, shine runs once, glow, no layout shift.
+    const card = p.locator(".client-card").nth(0);
+    const rest = async () =>
+      p.evaluate(() =>
+        [...document.querySelectorAll(".client-card")].map((c) => {
+          const r = c.getBoundingClientRect();
+          return [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10).join();
+        }),
+      );
+    const r0 = await rest();
+    const h0 = await card.evaluate((c) => ({
+      reach: getComputedStyle(c).getPropertyValue("--gold-reach").trim(),
+      glow: getComputedStyle(c).boxShadow,
+      radius: getComputedStyle(c).borderRadius,
+    }));
+    await card.hover();
+    await p.waitForTimeout(900);
+    const h1 = await card.evaluate((c) => {
+      const cs = getComputedStyle(c);
+      return {
+        t: cs.transform,
+        reach: cs.getPropertyValue("--gold-reach").trim(),
+        glow: cs.boxShadow,
+        img: getComputedStyle(c.querySelector("img")).transform,
+        shine: getComputedStyle(c, "::after").animationName,
+        shineDur: getComputedStyle(c, "::after").animationDuration,
+        iter: getComputedStyle(c, "::after").animationIterationCount,
+        ph: getComputedStyle(c, "::before").opacity,
+      };
+    });
+    const r1 = await rest();
+    const neighboursStill = r0.every((v, i) => i === 0 || v === r1[i]);
+    ok(
+      h1.t === "matrix(1, 0, 0, 1, 0, -4)" &&
+        /^matrix\(1\.05, 0, 0, 1\.05/.test(h1.img) &&
+        h0.reach === "26%" &&
+        h1.reach === "50%" &&
+        h1.glow !== "none" &&
+        h1.glow !== h0.glow &&
+        h1.shine === "client-shine" &&
+        h1.shineDur === "0.65s" &&
+        h1.iter === "1" &&
+        +h1.ph === 1 &&
+        neighboursStill,
+      `${L}/ hover: lift -4px, logo ×1.05, gold corners ${h0.reach}→${h1.reach}, shine once (0.65s), glow, no neighbour moves`,
+    );
+    ok(
+      /^34px 16px( 34px 16px)?$/.test(h0.radius),
+      `${L}/ asymmetric card radius kept (${h0.radius}), gold on top-left and bottom-right`,
+    );
+    await p.mouse.move(5, 5);
+    await p.waitForTimeout(700);
+    const back = await card.evaluate((c) => ({
+      t: getComputedStyle(c).transform,
+      reach: getComputedStyle(c).getPropertyValue("--gold-reach").trim(),
+      img: getComputedStyle(c.querySelector("img")).transform,
+    }));
+    ok(
+      back.t === "none" && back.reach === "26%" && back.img === "none",
+      `${L}/ hover ends: card, gold corners and logo return smoothly to rest`,
+    );
+    ok(
+      errs.length === 0,
+      `${L}/ no console errors on the home page (${errs.join(" | ") || "none"})`,
+    );
+    await ctx.close();
+
+    // Reduced motion: visible at once, nothing moves, no hover transform.
+    const rctx = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: "reduce",
+    });
+    const rm = await rctx.newPage();
+    await rm.goto(BASE + pre, { waitUntil: "networkidle" });
+    const rmState = await rm.evaluate(() => {
+      const items = [
+        ...document.querySelectorAll(".clients__item, .clients__head .h2, .clients__lead"),
+      ];
+      const c = document.querySelector(".client-card");
+      return {
+        visible: items.every(
+          (e) => +getComputedStyle(e).opacity === 1 && getComputedStyle(e).transform === "none",
+        ),
+        tr: getComputedStyle(c).transitionDuration,
+        lines: getComputedStyle(document.querySelector(".clients__label"), "::before").transform,
+      };
+    });
+    await rm.locator(".client-card").nth(0).scrollIntoViewIfNeeded();
+    await rm.locator(".client-card").nth(0).hover();
+    await rm.waitForTimeout(300);
+    const rmHover = await rm
+      .locator(".client-card")
+      .nth(0)
+      .evaluate((c) => ({
+        t: getComputedStyle(c).transform,
+        img: getComputedStyle(c.querySelector("img")).transform,
+        shine: getComputedStyle(c, "::after").animationName,
+      }));
+    ok(
+      rmState.visible &&
+        rmState.lines === "none" &&
+        rmState.tr.split(", ").every((v) => parseFloat(v) < 0.001) &&
+        rmHover.t === "none" &&
+        rmHover.img === "none" &&
+        rmHover.shine === "none",
+      `${L}/ reduced motion: content visible at once, no movement, no hover animation`,
+    );
+    await rctx.close();
+    // Without JavaScript (no "js" class on <html>) the whole section stays visible.
+    const nj = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await nj.goto(BASE + pre, { waitUntil: "networkidle" });
+    const noJs = await nj.evaluate(() => {
+      document.documentElement.classList.remove("js");
+      document.getElementById("clients").classList.remove("is-inview");
+      return [
+        ...document.querySelectorAll(
+          ".clients__item, .clients__head .h2, .clients__lead, .clients__label > span",
+        ),
+      ].every(
+        (e) => +getComputedStyle(e).opacity === 1 && getComputedStyle(e).transform === "none",
+      );
+    });
+    ok(noJs, `${L}/ without JavaScript the section content stays visible`);
+    await nj.close();
+  }
+}
+
 /* -------------------------------------------------------------- language folders */
 section("language folders: page links stay in the current language");
 {

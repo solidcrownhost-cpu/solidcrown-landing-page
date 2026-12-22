@@ -160,6 +160,25 @@
     }
   }
 
+  /* ---------------- Our Clients entrance (once) ---------------- */
+  const clients = document.getElementById("clients");
+  if (clients) {
+    if (reduceMotion.matches || !("IntersectionObserver" in window)) {
+      clients.classList.add("is-inview");
+    } else {
+      const clientsIo = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            clients.classList.add("is-inview");
+            clientsIo.disconnect();
+          }
+        },
+        { rootMargin: "0px 0px -12% 0px", threshold: 0.12 },
+      );
+      clientsIo.observe(clients);
+    }
+  }
+
   /* ---------------- Division sub-nav scroll-spy ---------------- */
   const subnav = document.querySelector("[data-scrollspy]");
   if (subnav && "IntersectionObserver" in window) {

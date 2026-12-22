@@ -3353,3 +3353,333 @@ select.form-control optgroup,
     block-size: 40px;
   }
 }
+
+/* ==========================================================================
+   12. Our Clients (home page)
+   Entrance (label lines, heading, lead, seven cards) is triggered once by main.js adding
+   .is-inview; hidden start states exist only with JS and without reduced motion.
+   Hover effects (gold corners, lift, logo zoom, shine, glow) need a real hover pointer.
+   ========================================================================== */
+@property --gold-reach {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 26%;
+}
+
+.clients {
+  padding-block: var(--section-pad-block);
+  background: var(--color-bg-alt);
+  border-block: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.clients__head {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  margin-block-end: clamp(2rem, 4vw, 3.25rem);
+  text-align: center;
+}
+
+.clients__label {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+  margin: 0;
+  color: var(--color-gold);
+  font-size: var(--fs-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+:lang(ar) .clients__label {
+  font-size: 1.0625rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.clients__label::before,
+.clients__label::after {
+  content: "";
+  inline-size: clamp(2.25rem, 7vw, 5rem);
+  block-size: 1px;
+}
+
+/* Lines fade out away from the label and grow outward from it. */
+.clients__label::before {
+  background: linear-gradient(var(--grad-to-end), transparent, var(--color-gold));
+  transform-origin: right center;
+}
+
+.clients__label::after {
+  background: linear-gradient(var(--grad-to-end), var(--color-gold), transparent);
+  transform-origin: left center;
+}
+
+[dir="rtl"] .clients__label::before {
+  transform-origin: left center;
+}
+
+[dir="rtl"] .clients__label::after {
+  transform-origin: right center;
+}
+
+.clients__head .h2 {
+  margin: 0;
+}
+
+.clients__lead {
+  max-inline-size: 38rem;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--fs-lead);
+  line-height: 1.7;
+}
+
+/* Four cards, then the remaining three centred (wrapping flex row). */
+.clients__grid {
+  --clients-gap: clamp(0.75rem, 1.8vw, 1.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--clients-gap);
+  margin: 0 auto;
+  padding: 0;
+  max-inline-size: 1120px;
+}
+
+.clients__item {
+  flex: 0 0 calc((100% - 3 * var(--clients-gap)) / 4);
+  display: flex;
+}
+
+/* Asymmetric card: large top-left / bottom-right radii, gold on exactly those corners. */
+.client-card {
+  --gold-reach: 26%;
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: clamp(88px, 8.2vw, 112px);
+  padding: 1rem 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 34px 16px 34px 16px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012));
+}
+
+.client-card::before,
+.client-card::after {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.client-card::before {
+  inset: -1px;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(244, 182, 108, 0.95) 0%,
+    rgba(244, 182, 108, 0) var(--gold-reach),
+    rgba(244, 182, 108, 0) calc(100% - var(--gold-reach)),
+    rgba(244, 182, 108, 0.95) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0.85;
+}
+
+/* Diagonal gold reflection; parked off to the side until a hover runs it once. */
+.client-card::after {
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgba(244, 182, 108, 0.16) 50%,
+    transparent 62%
+  );
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  background-repeat: no-repeat;
+  opacity: 0;
+}
+
+.client-card img {
+  position: relative;
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  object-fit: contain;
+}
+
+/* ---- Entrance (JS present, motion allowed) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .js .clients__label > span,
+  .js .clients__head .h2,
+  .js .clients__lead,
+  .js .clients__item {
+    opacity: 0;
+    transition:
+      opacity 600ms var(--ease-out),
+      transform 600ms var(--ease-out);
+  }
+
+  .js .clients__label > span {
+    transition-duration: 800ms;
+  }
+
+  .js .clients__head .h2,
+  .js .clients__lead {
+    transform: translateY(10px);
+  }
+
+  .js .clients__item {
+    transform: translateY(18px);
+    transition-duration: 580ms;
+  }
+
+  .js .clients__label::before,
+  .js .clients__label::after {
+    transform: scaleX(0);
+    transition: transform 850ms var(--ease-out);
+  }
+
+  .js .clients.is-inview .clients__label::before,
+  .js .clients.is-inview .clients__label::after {
+    transform: none;
+  }
+
+  .js .clients.is-inview .clients__label > span,
+  .js .clients.is-inview .clients__head .h2,
+  .js .clients.is-inview .clients__lead,
+  .js .clients.is-inview .clients__item {
+    opacity: 1;
+    transform: none;
+  }
+
+  .js .clients.is-inview .clients__head .h2 {
+    transition-delay: 350ms;
+  }
+
+  .js .clients.is-inview .clients__lead {
+    transition-delay: 550ms;
+  }
+
+  /* Cards follow the label, heading and lead, one after another (DOM order = reading order). */
+  .js .clients.is-inview .clients__item:nth-child(1) {
+    transition-delay: 800ms;
+  }
+  .js .clients.is-inview .clients__item:nth-child(2) {
+    transition-delay: 890ms;
+  }
+  .js .clients.is-inview .clients__item:nth-child(3) {
+    transition-delay: 980ms;
+  }
+  .js .clients.is-inview .clients__item:nth-child(4) {
+    transition-delay: 1070ms;
+  }
+  .js .clients.is-inview .clients__item:nth-child(5) {
+    transition-delay: 1160ms;
+  }
+  .js .clients.is-inview .clients__item:nth-child(6) {
+    transition-delay: 1250ms;
+  }
+  .js .clients.is-inview .clients__item:nth-child(7) {
+    transition-delay: 1340ms;
+  }
+}
+
+/* ---- Hover (mouse/trackpad only; motion allowed) ---- */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .client-card {
+    transition:
+      transform 400ms var(--ease-out),
+      box-shadow 400ms var(--ease-out),
+      border-color 400ms var(--ease-out),
+      --gold-reach 400ms var(--ease-out);
+  }
+
+  .client-card::before {
+    transition: opacity 400ms var(--ease-out);
+  }
+
+  .client-card img {
+    transition: transform 400ms var(--ease-out);
+  }
+
+  .client-card:hover {
+    --gold-reach: 50%;
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 14px 30px rgba(0, 0, 0, 0.4),
+      0 0 26px rgba(244, 182, 108, 0.13);
+  }
+
+  .client-card:hover::before {
+    opacity: 1;
+  }
+
+  .client-card:hover img {
+    transform: scale(1.05);
+  }
+
+  .client-card:hover::after {
+    animation: client-shine 650ms var(--ease-out) 1 both;
+  }
+}
+
+@keyframes client-shine {
+  0% {
+    opacity: 1;
+    background-position: 130% 0;
+  }
+  100% {
+    opacity: 1;
+    background-position: -30% 0;
+  }
+}
+
+/* Tablet: still four then three; slightly tighter cards. */
+@media (max-width: 1023.98px) {
+  .client-card {
+    padding: 0.75rem 1.1rem;
+    border-radius: 28px 14px 28px 14px;
+  }
+}
+
+/* Phones: two columns, the last card centred on its own row. */
+@media (max-width: 767.98px) {
+  .clients__item {
+    flex-basis: calc((100% - var(--clients-gap)) / 2);
+  }
+
+  .client-card {
+    block-size: 92px;
+    padding: 0.625rem 0.875rem;
+    border-radius: 24px 12px 24px 12px;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .clients__grid {
+    --clients-gap: 0.625rem;
+  }
+
+  .client-card {
+    block-size: 84px;
+    padding: 0.5rem 0.625rem;
+    border-radius: 20px 10px 20px 10px;
+  }
+}
